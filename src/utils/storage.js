@@ -2,6 +2,8 @@ const KEYS = {
   habits: 'dmb-habits',
   dayLogs: 'dmb-dayLogs',
   config: 'dmb-config',
+  notionConfig: 'dmb-notionConfig',
+  notionTasks: 'dmb-notionTasks',
 }
 
 export function loadHabits() {
@@ -37,11 +39,35 @@ export function saveConfig(config) {
   localStorage.setItem(KEYS.config, JSON.stringify(config))
 }
 
+export function loadNotionConfig() {
+  try {
+    const raw = localStorage.getItem(KEYS.notionConfig)
+    return raw ? JSON.parse(raw) : null
+  } catch { return null }
+}
+
+export function saveNotionConfig(config) {
+  localStorage.setItem(KEYS.notionConfig, JSON.stringify(config))
+}
+
+export function loadNotionTasks() {
+  try {
+    const raw = localStorage.getItem(KEYS.notionTasks)
+    return raw ? JSON.parse(raw) : null
+  } catch { return null }
+}
+
+export function saveNotionTasks(data) {
+  localStorage.setItem(KEYS.notionTasks, JSON.stringify(data))
+}
+
 export function exportAllData() {
   return JSON.stringify({
     habits: loadHabits(),
     dayLogs: loadDayLogs(),
     config: loadConfig(),
+    notionConfig: loadNotionConfig(),
+    notionTasks: loadNotionTasks(),
     exportedAt: new Date().toISOString(),
   }, null, 2)
 }
@@ -51,6 +77,8 @@ export function importAllData(jsonStr) {
   if (data.habits) saveHabits(data.habits)
   if (data.dayLogs) saveDayLogs(data.dayLogs)
   if (data.config) saveConfig(data.config)
+  if (data.notionConfig) saveNotionConfig(data.notionConfig)
+  if (data.notionTasks) saveNotionTasks(data.notionTasks)
   return data
 }
 

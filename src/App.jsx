@@ -2,13 +2,15 @@ import { useState, useMemo, useRef, useEffect } from 'react'
 import { useHabits } from './hooks/useHabits'
 import { useDayLog } from './hooks/useDayLog'
 import { useStreaks } from './hooks/useStreaks'
-import { calcXP, isDayComplete, isMvdComplete } from './utils/scoring'
+import { calcXP, isDayComplete, isMvdComplete, calcPackCompletionRates } from './utils/scoring'
 import { groupByPack } from './utils/templates'
 import { formatDateShort, getWeekDates, getMonthDates, formatMonthYear, getDayOfWeek, dayName } from './utils/dates'
 import { PACKS, PACK_ORDER } from './data/packs'
 import { STATE_TAGS } from './data/stateTags'
 import { CELEBRATIONS } from './data/celebrations'
 import { exportAllData, importAllData, clearAllData } from './utils/storage'
+import { useNotionSync } from './hooks/useNotionSync'
+import { notionTasksToHabits, getNotionCompletedIds } from './utils/notionTransform'
 
 // ═══════════════════════════════════════════
 //  HELPERS
@@ -95,6 +97,11 @@ function QuestItem({ habit, completed, onToggle }) {
       </span>
 
       <div className="flex items-center gap-2 flex-shrink-0">
+        {habit.source === 'notion' && (
+          <span className="text-[8px] px-1.5 py-0.5 bg-blue-900/40 text-blue-300 font-bold border border-blue-700/40 rounded-sm">
+            Notion
+          </span>
+        )}
         {habit.mvd && (
           <span className="text-[9px] px-1.5 py-0.5 bg-rs-red/30 text-red-400 font-bold border border-rs-red/40 rounded-sm">
             MVD
@@ -240,18 +247,21 @@ function CharacterPanel({ xp, levelInfo, totalXP, streak, mvdComplete, mvdHabits
 //  QUEST LOG (Center)
 // ═══════════════════════════════════════════
 
-function QuestLog({ todayHabits, log, onToggle }) {
+function QuestLog({ todayHabits, log, onToggle, packOrder, laggingPacks }) {
   const [collapsed, setCollapsed] = useState({})
   const grouped = groupByPack(todayHabits)
+  const order = packOrder || PACK_ORDER
+  const lagging = laggingPacks || []
 
   return (
     <div className="overflow-y-auto" style={{ maxHeight: 'calc(100vh - 140px)' }}>
-      {PACK_ORDER.filter(p => grouped[p]).map(packKey => {
+      {order.filter(p => grouped[p]).map(packKey => {
         const pack = PACKS[packKey]
         const habits = grouped[packKey]
         const done = habits.filter(h => log.completed.includes(h.id)).length
         const allDone = done === habits.length
         const isCollapsed = collapsed[packKey]
+        const isFocus = lagging.includes(packKey)
 
         return (
           <div key={packKey}>
@@ -263,6 +273,7 @@ function QuestLog({ todayHabits, log, onToggle }) {
               <span className={`text-sm font-semibold flex-1 ${allDone ? 'rs-gold' : 'text-rs-parchment-dark'}`}>
                 {pack.name}
               </span>
+              {isFocus && !allDone && <span className="rs-focus-badge">FOCUS</span>}
               <span className={`font-['Press_Start_2P'] text-[9px] ${allDone ? 'rs-gold' : 'text-rs-text-dim'}`}>
                 {done}/{habits.length}
               </span>
@@ -442,7 +453,7 @@ function QuestCompleteBanner({ show, message, onDismiss }) {
 //  SETTINGS VIEW
 // ═══════════════════════════════════════════
 
-function SettingsView({ habits, onUpdate, onAdd, onDelete, onReorder, onReset, onBack }) {
+function SettingsView({ habits, onUpdate, onAdd, onDelete, onReorder, onReset, onBack, notionConfig, onNotionConfigUpdate, notionSyncing, notionSyncedAt, notionSyncError, onNotionSyncNow }) {
   const [editingId, setEditingId] = useState(null)
   const [showReset, setShowReset] = useState(false)
   const [importMsg, setImportMsg] = useState(null)
@@ -530,6 +541,68 @@ function SettingsView({ habits, onUpdate, onAdd, onDelete, onReorder, onReset, o
           ) : (
             <button onClick={() => setShowReset(true)} className="rs-btn rs-btn-danger text-[10px]">Reset All Data</button>
           )}
+
+          <div className="rs-divider my-4" />
+
+          {/* Notion Sync */}
+          <span className="rs-gold text-sm font-bold block mb-2">Notion Sync</span>
+
+          <label className="flex items-center gap-2 text-[11px] text-rs-parchment-dark cursor-pointer mb-3">
+            <input
+              type="checkbox"
+              checked={notionConfig?.enabled || false}
+              onChange={e => onNotionConfigUpdate({ enabled: e.target.checked })}
+            />
+            Enable Notion Sync
+          </label>
+
+          <div className="space-y-2 mb-3">
+            <div>
+              <div className="text-[10px] text-rs-text-dim mb-1">Database ID</div>
+              <input
+                value={notionConfig?.databaseId || ''}
+                onChange={e => onNotionConfigUpdate({ databaseId: e.target.value.trim() })}
+                className="rs-input w-full text-[11px]"
+                placeholder="32-char hex from Notion URL"
+              />
+              <div className="text-[9px] text-rs-text-dim mt-0.5">The 32-character ID from your Notion database URL</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-rs-text-dim mb-1">Poll Interval</div>
+              <select
+                value={notionConfig?.pollInterval || 300000}
+                onChange={e => onNotionConfigUpdate({ pollInterval: Number(e.target.value) })}
+                className="rs-select"
+              >
+                <option value={60000}>1 minute</option>
+                <option value={180000}>3 minutes</option>
+                <option value={300000}>5 minutes</option>
+                <option value={600000}>10 minutes</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={onNotionSyncNow}
+              disabled={notionSyncing || !notionConfig?.databaseId}
+              className="rs-btn text-[10px]"
+              style={{ opacity: (notionSyncing || !notionConfig?.databaseId) ? 0.5 : 1 }}
+            >
+              {notionSyncing ? 'Syncing...' : 'Sync Now'}
+            </button>
+            {notionSyncedAt && (
+              <span className="text-[9px] text-rs-text-dim">
+                Last synced: {new Date(notionSyncedAt).toLocaleTimeString()}
+              </span>
+            )}
+          </div>
+
+          {notionSyncError && (
+            <div className="mt-2 text-[10px] text-red-400 p-2 border border-rs-red/30 rounded bg-rs-red/10">
+              {notionSyncError}
+            </div>
+          )}
         </Panel>
       </div>
     </div>
@@ -570,6 +643,70 @@ function HabitEditor({ habit, onSave, onCancel, onDelete }) {
 }
 
 // ═══════════════════════════════════════════
+//  FOCUS AREAS PANEL (Rebalancing)
+// ═══════════════════════════════════════════
+
+function FocusAreasPanel({ rebalance }) {
+  const { rates, average, weakest, daysAnalyzed } = rebalance
+
+  if (daysAnalyzed === 0) {
+    return (
+      <div className="text-center text-xs text-rs-text-dim py-3">
+        Complete a full day to unlock focus insights
+      </div>
+    )
+  }
+
+  function fillClass(rate) {
+    if (rate > 0.75) return 'rs-focus-fill-green'
+    if (rate > 0.50) return 'rs-focus-fill-gold'
+    if (rate > 0.25) return 'rs-focus-fill-amber'
+    return 'rs-focus-fill-red'
+  }
+
+  return (
+    <div className="space-y-2">
+      {weakest && (
+        <div className="rs-weakest-callout">
+          <div className="text-[10px] text-amber-400 font-bold mb-0.5">Weakest Link</div>
+          <div className="flex items-center gap-2">
+            <span>{PACKS[weakest].emoji}</span>
+            <span className="text-xs text-rs-parchment-dark font-semibold">{PACKS[weakest].name}</span>
+            <span className="font-['Press_Start_2P'] text-[9px] text-amber-400 ml-auto">
+              {Math.round(rates[weakest] * 100)}%
+            </span>
+          </div>
+        </div>
+      )}
+      <div className="space-y-1.5">
+        {PACK_ORDER.filter(p => rates[p] !== null).map(packKey => (
+          <div key={packKey}>
+            <div className="flex items-center justify-between mb-0.5">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs">{PACKS[packKey].emoji}</span>
+                <span className="text-[10px] text-rs-text-dim">{PACKS[packKey].name}</span>
+              </div>
+              <span className="font-['Press_Start_2P'] text-[8px] text-rs-text-dim">
+                {Math.round(rates[packKey] * 100)}%
+              </span>
+            </div>
+            <div className="rs-focus-track">
+              <div
+                className={`rs-focus-fill ${fillClass(rates[packKey])}`}
+                style={{ width: `${Math.round(rates[packKey] * 100)}%` }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="text-[9px] text-rs-text-dim text-center pt-1">
+        Avg: {Math.round(average * 100)}% &middot; {daysAnalyzed}d window
+      </div>
+    </div>
+  )
+}
+
+// ═══════════════════════════════════════════
 //  MAIN APP
 // ═══════════════════════════════════════════
 
@@ -577,16 +714,23 @@ export default function App() {
   const [page, setPage] = useState('dashboard')
   const { habits, addHabit, updateHabit, deleteHabit, reorderHabit, resetHabits } = useHabits()
   const { today, template, todayHabits, log, dayLogs, toggleHabit, setStateTag } = useDayLog(habits)
+  const { config: notionConfig, updateConfig: updateNotionConfig, notionTasks, syncedAt, syncError, syncing, syncNow } = useNotionSync()
+  const notionHabits = useMemo(() => notionTasksToHabits(notionTasks), [notionTasks])
+  const mergedTodayHabits = useMemo(() => [...todayHabits, ...notionHabits], [todayHabits, notionHabits])
+  const notionCompletedIds = useMemo(() => getNotionCompletedIds(notionTasks), [notionTasks])
+  const effectiveCompleted = useMemo(() => [...new Set([...log.completed, ...notionCompletedIds])], [log.completed, notionCompletedIds])
+
   const { overall, packStreaks } = useStreaks(dayLogs, habits, today)
-  const xp = calcXP(todayHabits, log.completed)
-  const mvdHabits = todayHabits.filter(h => h.mvd)
-  const mvdComplete = isMvdComplete(todayHabits, log.completed)
+  const xp = calcXP(mergedTodayHabits, effectiveCompleted)
+  const mvdHabits = mergedTodayHabits.filter(h => h.mvd)
+  const mvdComplete = isMvdComplete(mergedTodayHabits, effectiveCompleted)
   const allComplete = xp.habitsComplete === xp.habitsTotal && xp.habitsTotal > 0
 
   const totalXP = useMemo(() =>
     Object.values(dayLogs).reduce((sum, l) => sum + (l.xpEarned || 0), 0) + xp.xpEarned
   , [dayLogs, xp.xpEarned])
   const levelInfo = useMemo(() => getLevel(totalXP), [totalXP])
+  const rebalance = useMemo(() => calcPackCompletionRates(dayLogs, habits, today), [dayLogs, habits, today])
 
   // Celebration
   const [celebration, setCelebration] = useState(null)
@@ -609,6 +753,9 @@ export default function App() {
         habits={habits} onUpdate={updateHabit} onAdd={addHabit}
         onDelete={deleteHabit} onReorder={reorderHabit} onReset={resetHabits}
         onBack={() => setPage('dashboard')}
+        notionConfig={notionConfig} onNotionConfigUpdate={updateNotionConfig}
+        notionSyncing={syncing} notionSyncedAt={syncedAt} notionSyncError={syncError}
+        onNotionSyncNow={syncNow}
       />
     )
   }
@@ -630,6 +777,15 @@ export default function App() {
           }`}>
             {TEMPLATE_LABELS[template]}
           </span>
+          {notionConfig.enabled && (
+            <span className={`text-[9px] px-2 py-0.5 rounded-sm border font-bold ${
+              syncing ? 'border-blue-700 text-blue-300 bg-blue-900/30'
+              : syncError ? 'border-rs-red text-red-400 bg-rs-red/20'
+              : 'border-rs-border text-rs-text-dim bg-rs-bg/30'
+            }`}>
+              {syncing ? 'Syncing...' : syncError ? 'Sync Error' : `Synced ${notionTasks.length}`}
+            </span>
+          )}
           <button onClick={() => setPage('settings')} className="rs-btn text-[10px] py-1 px-3" title="Settings">
             &#9881; Settings
           </button>
@@ -644,7 +800,7 @@ export default function App() {
           <CharacterPanel
             xp={xp} levelInfo={levelInfo} totalXP={totalXP}
             streak={overall} mvdComplete={mvdComplete}
-            mvdHabits={mvdHabits} completedIds={log.completed}
+            mvdHabits={mvdHabits} completedIds={effectiveCompleted}
             stateTag={log.stateTag} onStateTag={setStateTag}
           />
         </Panel>
@@ -659,11 +815,11 @@ export default function App() {
                 <span className={`text-lg ${overall > 0 ? 'rs-fire' : ''}`}>{overall > 0 ? '\u{1F525}' : ''}</span>
                 <span className="font-['Press_Start_2P'] text-[10px] rs-gold">{overall}d</span>
               </div>
-              <span className="font-['Press_Start_2P'] text-[10px] rs-gold">{xp.habitsComplete}/{xp.habitsTotal}</span>
+              <span className="font-['Press_Start_2P'] text-[10px] rs-gold">{xp.habitsComplete}/{mergedTodayHabits.length}</span>
             </div>
             <XPBar current={xp.xpEarned} max={xp.xpPossibleMax} gold={xp.keystoneBonus} />
           </div>
-          <QuestLog todayHabits={todayHabits} log={log} onToggle={toggleHabit} />
+          <QuestLog todayHabits={mergedTodayHabits} log={{ ...log, completed: effectiveCompleted }} onToggle={toggleHabit} packOrder={rebalance.reorderedPacks} laggingPacks={rebalance.lagging} />
         </Panel>
 
         {/* RIGHT — Progress */}
@@ -676,6 +832,9 @@ export default function App() {
           </Panel>
           <Panel title={formatMonthYear(today)} icon="&#128467;">
             <MonthlyCalendar dayLogs={dayLogs} today={today} />
+          </Panel>
+          <Panel title="Focus Areas" icon="&#127919;">
+            <FocusAreasPanel rebalance={rebalance} />
           </Panel>
         </div>
       </div>

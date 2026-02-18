@@ -1,3 +1,5 @@
+import { PACK_ORDER } from '../data/packs'
+
 export function calcXP(todayHabits, completedIds) {
   let base = 0
   const keystones = todayHabits.filter(h => h.keystone)
@@ -116,9 +118,76 @@ export function calcPackStreak(dayLogs, habits, pack, today) {
   return streak
 }
 
-function isHabitScheduled(habit, template) {
+export function isHabitScheduled(habit, template) {
   if (habit.schedule === 'both') return true
   if (habit.schedule === template) return true
   if (template === 'sunday' && habit.schedule === 'offday') return true
   return false
+}
+
+export function calcPackCompletionRates(dayLogs, habits, today) {
+  // Collect the last 7 days (excluding today)
+  const days = []
+  const d = new Date(today + 'T00:00:00')
+  d.setDate(d.getDate() - 1)
+  for (let i = 0; i < 7; i++) {
+    const dateStr = d.toISOString().slice(0, 10)
+    if (dayLogs[dateStr]) days.push(dateStr)
+    d.setDate(d.getDate() - 1)
+  }
+
+  const daysAnalyzed = days.length
+
+  if (daysAnalyzed === 0) {
+    return { rates: {}, average: 0, weakest: null, lagging: [], reorderedPacks: [...PACK_ORDER], daysAnalyzed: 0 }
+  }
+
+  // Tally completed / scheduled per pack
+  const packCompleted = {}
+  const packScheduled = {}
+
+  for (const dateStr of days) {
+    const log = dayLogs[dateStr]
+    if (!log) continue
+    const template = log.template
+
+    for (const pack of PACK_ORDER) {
+      const scheduled = habits.filter(h => h.pack === pack && h.active && isHabitScheduled(h, template))
+      if (scheduled.length === 0) continue
+      if (!packScheduled[pack]) { packScheduled[pack] = 0; packCompleted[pack] = 0 }
+      packScheduled[pack] += scheduled.length
+      packCompleted[pack] += scheduled.filter(h => log.completed.includes(h.id)).length
+    }
+  }
+
+  // Compute rates
+  const rates = {}
+  let total = 0
+  let count = 0
+  for (const pack of PACK_ORDER) {
+    if (!packScheduled[pack] || packScheduled[pack] === 0) {
+      rates[pack] = null
+      continue
+    }
+    rates[pack] = packCompleted[pack] / packScheduled[pack]
+    total += rates[pack]
+    count++
+  }
+
+  const average = count > 0 ? total / count : 0
+  const activePacks = PACK_ORDER.filter(p => rates[p] !== null)
+  const lagging = activePacks.filter(p => rates[p] < average)
+
+  // Find weakest (lowest rate)
+  let weakest = null
+  if (lagging.length > 0) {
+    weakest = lagging.reduce((a, b) => rates[a] <= rates[b] ? a : b)
+  }
+
+  // Reorder: lagging packs first (worst-first), then rest in original order
+  const sorted = [...lagging].sort((a, b) => rates[a] - rates[b])
+  const rest = PACK_ORDER.filter(p => !lagging.includes(p))
+  const reorderedPacks = [...sorted, ...rest]
+
+  return { rates, average, weakest, lagging, reorderedPacks, daysAnalyzed }
 }
