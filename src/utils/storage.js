@@ -72,8 +72,32 @@ export function exportAllData() {
   }, null, 2)
 }
 
+function validateImportData(data) {
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+    throw new Error('Import data must be a JSON object')
+  }
+  if (data.habits !== undefined) {
+    if (!Array.isArray(data.habits)) throw new Error('habits must be an array')
+    for (const h of data.habits) {
+      if (typeof h !== 'object' || !h.id || !h.name || typeof h.xp !== 'number') {
+        throw new Error('Each habit must have id, name, and numeric xp')
+      }
+    }
+  }
+  if (data.dayLogs !== undefined) {
+    if (typeof data.dayLogs !== 'object' || Array.isArray(data.dayLogs)) {
+      throw new Error('dayLogs must be an object')
+    }
+    for (const [key, log] of Object.entries(data.dayLogs)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) throw new Error(`Invalid dayLog key: ${key}`)
+      if (!Array.isArray(log.completed)) throw new Error(`dayLog ${key} must have completed array`)
+    }
+  }
+}
+
 export function importAllData(jsonStr) {
   const data = JSON.parse(jsonStr)
+  validateImportData(data)
   if (data.habits) saveHabits(data.habits)
   if (data.dayLogs) saveDayLogs(data.dayLogs)
   if (data.config) saveConfig(data.config)

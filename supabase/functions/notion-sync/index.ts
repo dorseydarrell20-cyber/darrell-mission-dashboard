@@ -81,9 +81,10 @@ function extractManualPack(page: any): string | undefined {
 }
 
 Deno.serve(async (req: Request) => {
-  // CORS headers
+  // CORS headers — restrict to allowed origins via env var, fallback to * for local dev
+  const allowedOrigin = Deno.env.get("ALLOWED_ORIGIN") || "*";
   const corsHeaders = {
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
   };
