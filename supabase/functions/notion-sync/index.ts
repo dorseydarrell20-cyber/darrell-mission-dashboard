@@ -112,8 +112,14 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     databaseId = body.database_id;
     if (!databaseId) throw new Error("missing database_id");
-  } catch {
-    return new Response(JSON.stringify({ error: "Request body must include database_id" }), {
+    // Validate format: 32 hex chars (with or without dashes)
+    const stripped = databaseId.replace(/-/g, "");
+    if (!/^[a-f0-9]{32}$/.test(stripped)) {
+      throw new Error("invalid database_id format");
+    }
+    databaseId = stripped;
+  } catch (e: any) {
+    return new Response(JSON.stringify({ error: e?.message || "Request body must include a valid database_id" }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

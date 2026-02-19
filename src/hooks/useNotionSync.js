@@ -8,6 +8,13 @@ const DEFAULT_CONFIG = {
   supabaseUrl: 'https://pzxmcdfquuggaobvfbey.supabase.co',
 }
 
+const NOTION_DB_ID_RE = /^[a-f0-9]{32}$/
+
+export function isValidNotionDatabaseId(id) {
+  if (!id) return false
+  return NOTION_DB_ID_RE.test(id.replace(/-/g, ''))
+}
+
 export function useNotionSync() {
   const [config, setConfig] = useState(() => {
     const saved = loadNotionConfig()
@@ -21,6 +28,7 @@ export function useNotionSync() {
 
   const [syncing, setSyncing] = useState(false)
   const intervalRef = useRef(null)
+  const abortRef = useRef(null)
 
   // Persist config
   useEffect(() => {
@@ -34,6 +42,15 @@ export function useNotionSync() {
 
   const fetchNotionTasks = useCallback(async () => {
     if (!config.databaseId || !config.supabaseUrl) return
+    if (!isValidNotionDatabaseId(config.databaseId)) {
+      setNotionData(prev => ({ ...prev, error: 'Invalid database ID format (expected 32-char hex)' }))
+      return
+    }
+
+    // Cancel any in-flight request to prevent race conditions
+    if (abortRef.current) abortRef.current.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
 
     setSyncing(true)
     try {
@@ -41,6 +58,7 @@ export function useNotionSync() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ database_id: config.databaseId }),
+        signal: controller.signal,
       })
 
       if (!res.ok) {
@@ -51,9 +69,10 @@ export function useNotionSync() {
       const data = await res.json()
       setNotionData({ tasks: data.tasks, syncedAt: data.syncedAt, error: null })
     } catch (err) {
+      if (err.name === 'AbortError') return // Silently ignore cancelled requests
       setNotionData(prev => ({ ...prev, error: err.message }))
     } finally {
-      setSyncing(false)
+      if (!controller.signal.aborted) setSyncing(false)
     }
   }, [config.databaseId, config.supabaseUrl])
 
@@ -93,3 +112,4 @@ export function useNotionSync() {
     syncNow: fetchNotionTasks,
   }
 }
+

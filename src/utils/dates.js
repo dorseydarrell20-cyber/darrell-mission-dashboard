@@ -42,11 +42,10 @@ export function getMonthDates(dateStr) {
   const date = parseDate(dateStr)
   const year = date.getFullYear()
   const month = date.getMonth()
-  const first = new Date(year, month, 1)
-  const last = new Date(year, month + 1, 0)
+  const last = new Date(year, month + 1, 0).getDate()
   const dates = []
-  for (let d = new Date(first); d <= last; d.setDate(d.getDate() + 1)) {
-    dates.push(toDateStr(new Date(d)))
+  for (let day = 1; day <= last; day++) {
+    dates.push(toDateStr(new Date(year, month, day)))
   }
   return dates
 }

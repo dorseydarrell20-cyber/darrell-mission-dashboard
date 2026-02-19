@@ -1,4 +1,5 @@
 import { PACK_ORDER } from '../data/packs'
+import { toDateStr } from './dates'
 
 export function calcXP(todayHabits, completedIds) {
   let base = 0
@@ -39,11 +40,10 @@ export function calcStreak(dayLogs, today) {
   const sorted = Object.keys(dayLogs).sort().reverse()
 
   // Start from today and go backwards
-  const todayDate = new Date(today + 'T00:00:00')
-  const d = new Date(todayDate)
+  const d = new Date(today + 'T12:00:00')
 
   for (let i = 0; i < 365; i++) {
-    const dateStr = d.toISOString().slice(0, 10)
+    const dateStr = toDateStr(d)
     const log = dayLogs[dateStr]
 
     if (log) {
@@ -82,10 +82,10 @@ export function calcStreak(dayLogs, today) {
 
 export function calcPackStreak(dayLogs, habits, pack, today) {
   let streak = 0
-  const d = new Date(today + 'T00:00:00')
+  const d = new Date(today + 'T12:00:00')
 
   for (let i = 0; i < 365; i++) {
-    const dateStr = d.toISOString().slice(0, 10)
+    const dateStr = toDateStr(d)
     const log = dayLogs[dateStr]
 
     if (i === 0 && !log) {
@@ -128,10 +128,10 @@ export function isHabitScheduled(habit, template) {
 export function calcPackCompletionRates(dayLogs, habits, today) {
   // Collect the last 7 days (excluding today)
   const days = []
-  const d = new Date(today + 'T00:00:00')
+  const d = new Date(today + 'T12:00:00')
   d.setDate(d.getDate() - 1)
   for (let i = 0; i < 7; i++) {
-    const dateStr = d.toISOString().slice(0, 10)
+    const dateStr = toDateStr(d)
     if (dayLogs[dateStr]) days.push(dateStr)
     d.setDate(d.getDate() - 1)
   }

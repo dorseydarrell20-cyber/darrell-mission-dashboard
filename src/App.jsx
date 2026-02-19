@@ -9,7 +9,7 @@ import { PACKS, PACK_ORDER } from './data/packs'
 import { STATE_TAGS } from './data/stateTags'
 import { CELEBRATIONS } from './data/celebrations'
 import { exportAllData, importAllData, clearAllData } from './utils/storage'
-import { useNotionSync } from './hooks/useNotionSync'
+import { useNotionSync, isValidNotionDatabaseId } from './hooks/useNotionSync'
 import { notionTasksToHabits, getNotionCompletedIds } from './utils/notionTransform'
 
 // ═══════════════════════════════════════════
@@ -565,6 +565,9 @@ function SettingsView({ habits, onUpdate, onAdd, onDelete, onReorder, onReset, o
                 className="rs-input w-full text-[11px]"
                 placeholder="32-char hex from Notion URL"
               />
+              {notionConfig?.databaseId && !isValidNotionDatabaseId(notionConfig.databaseId) && (
+                <div className="text-[9px] text-red-400 mt-0.5">Invalid format — must be 32 hex characters</div>
+              )}
               <div className="text-[9px] text-rs-text-dim mt-0.5">The 32-character ID from your Notion database URL</div>
             </div>
             <div>
