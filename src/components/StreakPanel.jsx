@@ -5,7 +5,7 @@ export default function StreakPanel({ overall, packStreaks }) {
     <div>
       {/* Overall */}
       <div className="flex items-center gap-2 p-2 border border-rs-border/30 rounded bg-rs-bg/30 mb-2">
-        <span className={`text-lg ${overall > 0 ? 'rs-fire' : ''}`}>
+        <span className={`text-lg ${overall > 0 ? 'rs-fire' : ''}`} aria-label={overall > 0 ? 'Active streak' : 'No streak'}>
           {overall > 0 ? '\u{1F525}' : '\u{1F9CA}'}
         </span>
         <span className="text-xs text-rs-parchment-dark flex-1">Overall</span>

@@ -10,7 +10,7 @@ export function loadHabits() {
   try {
     const raw = localStorage.getItem(KEYS.habits)
     return raw ? JSON.parse(raw) : null
-  } catch { return null }
+  } catch (err) { console.error('Failed to load habits:', err); return null }
 }
 
 export function saveHabits(habits) {
@@ -21,7 +21,7 @@ export function loadDayLogs() {
   try {
     const raw = localStorage.getItem(KEYS.dayLogs)
     return raw ? JSON.parse(raw) : {}
-  } catch { return {} }
+  } catch (err) { console.error('Failed to load dayLogs:', err); return {} }
 }
 
 export function saveDayLogs(logs) {
@@ -32,7 +32,7 @@ export function loadConfig() {
   try {
     const raw = localStorage.getItem(KEYS.config)
     return raw ? JSON.parse(raw) : null
-  } catch { return null }
+  } catch (err) { console.error('Failed to load config:', err); return null }
 }
 
 export function saveConfig(config) {
@@ -43,7 +43,7 @@ export function loadNotionConfig() {
   try {
     const raw = localStorage.getItem(KEYS.notionConfig)
     return raw ? JSON.parse(raw) : null
-  } catch { return null }
+  } catch (err) { console.error('Failed to load notionConfig:', err); return null }
 }
 
 export function saveNotionConfig(config) {
@@ -54,7 +54,7 @@ export function loadNotionTasks() {
   try {
     const raw = localStorage.getItem(KEYS.notionTasks)
     return raw ? JSON.parse(raw) : null
-  } catch { return null }
+  } catch (err) { console.error('Failed to load notionTasks:', err); return null }
 }
 
 export function saveNotionTasks(data) {

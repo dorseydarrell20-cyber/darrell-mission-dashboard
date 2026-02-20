@@ -80,7 +80,7 @@ export default function CharacterPanel({ xp, levelInfo, totalXP, streak, mvdComp
       <div className="text-center">
         <div className="text-[10px] text-rs-text-dim uppercase tracking-widest mb-1">Streak</div>
         <div className="flex items-center justify-center gap-2">
-          <span className={`text-2xl ${streak > 0 ? 'rs-fire' : ''}`}>
+          <span className={`text-2xl ${streak > 0 ? 'rs-fire' : ''}`} aria-label={streak > 0 ? 'Active streak' : 'No streak'}>
             {streak > 0 ? '\u{1F525}' : '\u{1F9CA}'}
           </span>
           <span className="font-['Press_Start_2P'] text-xl rs-gold">{streak}</span>
@@ -93,7 +93,7 @@ export default function CharacterPanel({ xp, levelInfo, totalXP, streak, mvdComp
       {/* State Tag */}
       <div className="relative">
         <div className="text-[10px] text-rs-text-dim uppercase tracking-widest mb-1.5">State</div>
-        <button onClick={() => setTagOpen(!tagOpen)} className="rs-btn w-full text-left flex items-center gap-2">
+        <button onClick={() => setTagOpen(!tagOpen)} className="rs-btn w-full text-left flex items-center gap-2" aria-label="Select state tag" aria-expanded={tagOpen}>
           <span>{currentTag ? currentTag.emoji : '\u{1F3AF}'}</span>
           <span className="text-xs">{currentTag ? currentTag.label : 'Select State'}</span>
           <span className="ml-auto text-rs-text-dim text-[10px]">&#9660;</span>

@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { groupByPack } from '../utils/templates'
 import { PACKS, PACK_ORDER } from '../data/packs'
 import QuestItem from './QuestItem'
 
 export default function QuestLog({ todayHabits, log, onToggle, packOrder, laggingPacks }) {
   const [collapsed, setCollapsed] = useState({})
+  const handleToggle = useCallback((habitId) => onToggle(habitId), [onToggle])
   const grouped = groupByPack(todayHabits)
   const order = packOrder || PACK_ORDER
   const lagging = laggingPacks || []
@@ -43,7 +44,7 @@ export default function QuestLog({ todayHabits, log, onToggle, packOrder, laggin
                 key={habit.id}
                 habit={habit}
                 completed={log.completed.includes(habit.id)}
-                onToggle={() => onToggle(habit.id)}
+                onToggle={handleToggle}
               />
             ))}
           </div>

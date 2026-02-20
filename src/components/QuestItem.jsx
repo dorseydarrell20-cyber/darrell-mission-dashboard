@@ -1,7 +1,10 @@
-export default function QuestItem({ habit, completed, onToggle }) {
+import { memo, useCallback } from 'react'
+
+export default memo(function QuestItem({ habit, completed, onToggle }) {
+  const handleClick = useCallback(() => onToggle(habit.id), [onToggle, habit.id])
   return (
     <div
-      onClick={onToggle}
+      onClick={handleClick}
       className={`rs-quest ${completed ? 'rs-quest-done' : ''}`}
     >
       <div className="rs-quest-check">
@@ -31,9 +34,9 @@ export default function QuestItem({ habit, completed, onToggle }) {
             MVD
           </span>
         )}
-        {habit.keystone && <span className="rs-gold-bright text-sm">&#9733;</span>}
+        {habit.keystone && <span className="rs-gold-bright text-sm" aria-label="Keystone habit">&#9733;</span>}
         <span className="font-['Press_Start_2P'] text-[8px] text-rs-text-dim">{habit.xp}xp</span>
       </div>
     </div>
   )
-}
+})

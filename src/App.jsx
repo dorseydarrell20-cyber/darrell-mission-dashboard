@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react'
 import { useHabits } from './hooks/useHabits'
 import { useDayLog } from './hooks/useDayLog'
 import { useStreaks } from './hooks/useStreaks'
@@ -17,7 +17,7 @@ import WeeklyTracker from './components/WeeklyTracker'
 import MonthlyCalendar from './components/MonthlyCalendar'
 import QuestCompleteBanner from './components/QuestCompleteBanner'
 import FocusAreasPanel from './components/FocusAreasPanel'
-import SettingsView from './components/SettingsView'
+const SettingsView = lazy(() => import('./components/SettingsView'))
 
 // ═══════════════════════════════════════════
 //  HELPERS
@@ -82,14 +82,16 @@ export default function App() {
   // Settings page
   if (page === 'settings') {
     return (
-      <SettingsView
-        habits={habits} onUpdate={updateHabit} onAdd={addHabit}
-        onDelete={deleteHabit} onReorder={reorderHabit} onReset={resetHabits}
-        onBack={() => setPage('dashboard')}
-        notionConfig={notionConfig} onNotionConfigUpdate={updateNotionConfig}
-        notionSyncing={syncing} notionSyncedAt={syncedAt} notionSyncError={syncError}
-        onNotionSyncNow={syncNow}
-      />
+      <Suspense fallback={<div className="rs-page-bg min-h-screen flex items-center justify-center"><span className="rs-gold text-sm">Loading settings...</span></div>}>
+        <SettingsView
+          habits={habits} onUpdate={updateHabit} onAdd={addHabit}
+          onDelete={deleteHabit} onReorder={reorderHabit} onReset={resetHabits}
+          onBack={() => setPage('dashboard')}
+          notionConfig={notionConfig} onNotionConfigUpdate={updateNotionConfig}
+          notionSyncing={syncing} notionSyncedAt={syncedAt} notionSyncError={syncError}
+          onNotionSyncNow={syncNow}
+        />
+      </Suspense>
     )
   }
 
