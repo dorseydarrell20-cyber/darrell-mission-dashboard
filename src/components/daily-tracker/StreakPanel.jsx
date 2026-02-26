@@ -1,4 +1,4 @@
-import { PACKS, PACK_ORDER } from '../data/packs'
+import { PACKS, PACK_ORDER } from '../../data/packs'
 
 export default function StreakPanel({ overall, packStreaks }) {
   return (

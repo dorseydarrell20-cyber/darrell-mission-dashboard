@@ -54,7 +54,8 @@ export function calcStreak(dayLogs, today) {
         streak++
       } else {
         // Check buffer: max 1 skip per 7 days
-        if (buffersUsed < Math.floor((streak + 1) / 7) + 1) {
+        const maxBuffers = Math.min(Math.floor((streak + 1) / 7) + 1, 3)
+        if (buffersUsed < maxBuffers) {
           buffersUsed++
           streak++
         } else {
@@ -66,7 +67,8 @@ export function calcStreak(dayLogs, today) {
       // just don't count it
     } else {
       // No log for a past day
-      if (buffersUsed < Math.floor((streak + 1) / 7) + 1) {
+      const maxBuffers = Math.min(Math.floor((streak + 1) / 7) + 1, 3)
+      if (buffersUsed < maxBuffers) {
         buffersUsed++
         streak++
       } else {

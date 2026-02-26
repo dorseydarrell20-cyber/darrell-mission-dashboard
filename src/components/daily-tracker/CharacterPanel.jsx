@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { XPBar } from './Panel'
-import { STATE_TAGS } from '../data/stateTags'
+import { XPBar } from '../shared/Panel'
+import { ENERGY_LEVELS } from '../../data/energyLevels'
 
-export default function CharacterPanel({ xp, levelInfo, totalXP, streak, mvdComplete, mvdHabits, completedIds, stateTag, onStateTag }) {
-  const currentTag = STATE_TAGS.find(t => t.label === stateTag)
-  const [tagOpen, setTagOpen] = useState(false)
+export default function CharacterPanel({ xp, levelInfo, totalXP, streak, mvdComplete, mvdHabits, completedIds, energyLevel, onEnergyLevel }) {
+  const currentEnergy = ENERGY_LEVELS.find(e => e.id === energyLevel)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   return (
     <div className="space-y-4">
@@ -90,32 +90,32 @@ export default function CharacterPanel({ xp, levelInfo, totalXP, streak, mvdComp
 
       <div className="rs-divider" />
 
-      {/* State Tag */}
+      {/* Energy Level (replaces State Tag) */}
       <div className="relative">
-        <div className="text-[10px] text-rs-text-dim uppercase tracking-widest mb-1.5">State</div>
-        <button onClick={() => setTagOpen(!tagOpen)} className="rs-btn w-full text-left flex items-center gap-2" aria-label="Select state tag" aria-expanded={tagOpen}>
-          <span>{currentTag ? currentTag.emoji : '\u{1F3AF}'}</span>
-          <span className="text-xs">{currentTag ? currentTag.label : 'Select State'}</span>
+        <div className="text-[10px] text-rs-text-dim uppercase tracking-widest mb-1.5">Energy</div>
+        <button onClick={() => setMenuOpen(!menuOpen)} className="rs-btn w-full text-left flex items-center gap-2" aria-label="Select energy level" aria-expanded={menuOpen}>
+          <span>{currentEnergy ? currentEnergy.emoji : '\u{1F3AF}'}</span>
+          <span className="text-xs">{currentEnergy ? currentEnergy.label : 'Select Energy'}</span>
           <span className="ml-auto text-rs-text-dim text-[10px]">&#9660;</span>
         </button>
-        {tagOpen && (
+        {menuOpen && (
           <>
-            <div className="fixed inset-0 z-10" onClick={() => setTagOpen(false)} />
+            <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
             <div className="absolute bottom-full mb-1 left-0 right-0 z-20 rs-panel">
               <div className="rs-panel-body p-1">
-                {stateTag && (
-                  <button onClick={() => { onStateTag(null); setTagOpen(false) }}
+                {energyLevel && (
+                  <button onClick={() => { onEnergyLevel(null); setMenuOpen(false) }}
                     className="w-full text-left px-2 py-1.5 text-[11px] text-rs-text-dim hover:bg-rs-gold/5 rounded-sm">
                     Clear
                   </button>
                 )}
-                {STATE_TAGS.map(tag => (
-                  <button key={tag.label}
-                    onClick={() => { onStateTag(tag.label); setTagOpen(false) }}
+                {ENERGY_LEVELS.map(level => (
+                  <button key={level.id}
+                    onClick={() => { onEnergyLevel(level.id); setMenuOpen(false) }}
                     className={`w-full text-left px-2 py-1.5 text-[11px] hover:bg-rs-gold/5 rounded-sm flex items-center gap-2 ${
-                      stateTag === tag.label ? 'rs-gold' : 'text-rs-parchment-dark'
+                      energyLevel === level.id ? 'rs-gold' : 'text-rs-parchment-dark'
                     }`}>
-                    <span>{tag.emoji}</span><span>{tag.label}</span>
+                    <span>{level.emoji}</span><span>{level.label}</span>
                   </button>
                 ))}
               </div>

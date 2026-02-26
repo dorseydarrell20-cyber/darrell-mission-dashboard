@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { DEFAULT_HABITS } from '../data/defaultHabits'
 import { loadHabits, saveHabits } from '../utils/storage'
+import { supabase } from '../lib/supabase'
+import { DEFAULT_USER_ID } from './useSupabase'
 
 export function useHabits() {
   const [habits, setHabits] = useState(() => {
@@ -10,6 +12,41 @@ export function useHabits() {
   useEffect(() => {
     saveHabits(habits)
   }, [habits])
+
+  // Fetch from Supabase on mount
+  useEffect(() => {
+    if (!supabase) return
+    ;(async () => {
+      try {
+        const { data, error } = await supabase
+          .from('habits')
+          .select('*, categories(slug)')
+          .eq('user_id', DEFAULT_USER_ID)
+          .eq('is_active', true)
+          .order('sort_order')
+
+        if (error || !data || data.length === 0) return
+
+        const mapped = data.map(h => ({
+          id: h.id,
+          name: h.name,
+          pack: h.categories?.slug || 'systems',
+          xp: h.xp,
+          schedule: h.schedule,
+          keystone: h.is_keystone,
+          mvd: h.is_mvd,
+          active: h.is_active,
+          order: h.sort_order,
+          source: h.source,
+          notionId: h.notion_id,
+          notionUrl: h.notion_url,
+        }))
+        setHabits(mapped)
+      } catch {
+        // Silently fall back to localStorage
+      }
+    })()
+  }, [])
 
   function addHabit(habit) {
     setHabits(prev => [...prev, { ...habit, id: String(Date.now()), order: prev.length + 1 }])

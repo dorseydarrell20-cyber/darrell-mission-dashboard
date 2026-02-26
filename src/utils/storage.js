@@ -109,3 +109,26 @@ export function importAllData(jsonStr) {
 export function clearAllData() {
   Object.values(KEYS).forEach(k => localStorage.removeItem(k))
 }
+
+// ═══════════════════════════════════════════
+//  SUPABASE CACHE HELPERS
+// ═══════════════════════════════════════════
+
+const CACHE_PREFIX = 'dmb-cache-'
+
+export function loadCache(key) {
+  try {
+    const raw = localStorage.getItem(CACHE_PREFIX + key)
+    return raw ? JSON.parse(raw) : null
+  } catch { return null }
+}
+
+export function saveCache(key, data) {
+  try {
+    localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(data))
+  } catch { /* quota exceeded, silently ignore */ }
+}
+
+export function clearCache(key) {
+  localStorage.removeItem(CACHE_PREFIX + key)
+}

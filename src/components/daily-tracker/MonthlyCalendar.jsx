@@ -1,5 +1,5 @@
-import { getMonthDates, formatMonthYear, getDayOfWeek } from '../utils/dates'
-import { isDayComplete } from '../utils/scoring'
+import { getMonthDates, formatMonthYear, getDayOfWeek } from '../../utils/dates'
+import { isDayComplete } from '../../utils/scoring'
 
 export default function MonthlyCalendar({ dayLogs, today }) {
   const monthDates = getMonthDates(today)

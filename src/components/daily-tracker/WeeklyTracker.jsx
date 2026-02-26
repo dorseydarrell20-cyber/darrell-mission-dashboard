@@ -1,5 +1,5 @@
-import { getWeekDates, dayName } from '../utils/dates'
-import { isDayComplete } from '../utils/scoring'
+import { getWeekDates, dayName } from '../../utils/dates'
+import { isDayComplete } from '../../utils/scoring'
 
 export default function WeeklyTracker({ dayLogs, today }) {
   const weekDates = getWeekDates(today)

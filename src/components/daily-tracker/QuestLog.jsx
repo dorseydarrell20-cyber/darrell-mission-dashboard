@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
-import { groupByPack } from '../utils/templates'
-import { PACKS, PACK_ORDER } from '../data/packs'
+import { groupByPack } from '../../utils/templates'
+import { PACKS, PACK_ORDER } from '../../data/packs'
 import QuestItem from './QuestItem'
 
 export default function QuestLog({ todayHabits, log, onToggle, packOrder, laggingPacks }) {
