@@ -1,16 +1,93 @@
+import { useState } from 'react'
 import { Panel } from '../shared/Panel'
+import { useScheduler } from '../../hooks/useScheduler'
+import { useTimeBlocks } from '../../hooks/useTimeBlocks'
+import { useDayLog } from '../../hooks/useDayLog'
+import { useHabits } from '../../hooks/useHabits'
+import TodayView from './TodayView'
+import WeekView from './WeekView'
+
+const TABS = [
+  { id: 'today', label: 'Today' },
+  { id: 'week', label: 'Week' },
+]
 
 export default function SchedulerPage() {
+  const [activeTab, setActiveTab] = useState('today')
+  const { timeBlocks } = useTimeBlocks()
+  const {
+    tasks,
+    todayTasks,
+    overflow,
+    totalXpToday,
+    addTask,
+    completeTask,
+    deferTask,
+    reorderTask,
+  } = useScheduler()
+  const { habits } = useHabits()
+  const { log } = useDayLog(habits)
+
+  const energyLevel = log.energyLevel
+
+  function handleSelectDay() {
+    setActiveTab('today')
+  }
+
   return (
-    <Panel title="Smart Scheduler" icon="&#128197;">
-      <div className="text-center py-12 text-rs-text-dim">
-        <div className="text-4xl mb-3">&#128197;</div>
-        <div className="font-['MedievalSharp'] text-xl rs-gold mb-2">Coming in Phase 2</div>
-        <div className="text-xs max-w-md mx-auto">
-          Energy-optimized scheduling with drag-and-drop task management,
-          time blocks, and Notion integration.
+    <div className="space-y-3">
+      {/* Header panel with tabs */}
+      <Panel title="Smart Scheduler" icon="&#128197;">
+        <div className="space-y-3">
+          {/* Tab bar */}
+          <div className="flex gap-1">
+            {TABS.map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`rs-btn text-[10px] px-4 py-1.5 ${
+                  activeTab === tab.id
+                    ? 'border-rs-gold text-rs-gold-bright'
+                    : 'opacity-60'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+
+            {/* XP today */}
+            {totalXpToday > 0 && (
+              <div className="ml-auto flex items-center gap-1">
+                <span className="text-[9px] font-['Press_Start_2P'] rs-gold-bright">
+                  +{totalXpToday} XP
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Tab content */}
+          {activeTab === 'today' && (
+            <TodayView
+              timeBlocks={timeBlocks}
+              todayTasks={todayTasks}
+              overflow={overflow}
+              energyLevel={energyLevel}
+              onAddTask={addTask}
+              onCompleteTask={completeTask}
+              onDeferTask={deferTask}
+              onReorderTask={reorderTask}
+            />
+          )}
+
+          {activeTab === 'week' && (
+            <WeekView
+              timeBlocks={timeBlocks}
+              tasks={tasks}
+              onSelectDay={handleSelectDay}
+            />
+          )}
         </div>
-      </div>
-    </Panel>
+      </Panel>
+    </div>
   )
 }
