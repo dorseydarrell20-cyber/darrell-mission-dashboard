@@ -7,6 +7,7 @@ const SchedulerPage = lazy(() => import('./components/scheduler/SchedulerPage'))
 const GoalTrackerPage = lazy(() => import('./components/goals/GoalTrackerPage'))
 const VisionBoardPage = lazy(() => import('./components/vision/VisionBoardPage'))
 const SettingsPage = lazy(() => import('./components/settings/SettingsPage'))
+const StrategyLabPage = lazy(() => import('./components/strategy/StrategyLabPage'))
 
 export default function App() {
   return (
@@ -17,6 +18,7 @@ export default function App() {
         <Route path="goals" element={<GoalTrackerPage />} />
         <Route path="vision" element={<VisionBoardPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="strategy" element={<StrategyLabPage />} />
       </Route>
     </Routes>
   )

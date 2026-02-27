@@ -10,6 +10,10 @@ const KEYS = {
   milestones: 'dmb-milestones',
   xpEvents: 'dmb-xpEvents',
   visionItems: 'dmb-visionItems',
+  aiBriefing: 'dmb-ai-briefing',
+  aiSettings: 'dmb-ai-settings',
+  reflection: 'dmb-reflection',
+  savedInsights: 'dmb-saved-insights',
 }
 
 export function loadHabits() {
@@ -211,4 +215,74 @@ export function saveCache(key, data) {
 
 export function clearCache(key) {
   localStorage.removeItem(CACHE_PREFIX + key)
+}
+
+// ═══════════════════════════════════════════
+//  AI BRIEFING CACHE
+// ═══════════════════════════════════════════
+
+export function loadAIBriefingCache() {
+  try {
+    const raw = localStorage.getItem(KEYS.aiBriefing)
+    return raw ? JSON.parse(raw) : null
+  } catch { return null }
+}
+
+export function saveAIBriefingCache(data) {
+  try {
+    localStorage.setItem(KEYS.aiBriefing, JSON.stringify(data))
+  } catch { /* quota exceeded */ }
+}
+
+// ═══════════════════════════════════════════
+//  AI SETTINGS
+// ═══════════════════════════════════════════
+
+export function loadAISettings() {
+  try {
+    const raw = localStorage.getItem(KEYS.aiSettings)
+    return raw ? JSON.parse(raw) : null
+  } catch { return null }
+}
+
+export function saveAISettings(settings) {
+  try {
+    localStorage.setItem(KEYS.aiSettings, JSON.stringify(settings))
+  } catch { /* quota exceeded */ }
+}
+
+// ═══════════════════════════════════════════
+//  REFLECTION
+// ═══════════════════════════════════════════
+
+export function loadReflection(dateStr) {
+  try {
+    const raw = localStorage.getItem(KEYS.reflection)
+    const all = raw ? JSON.parse(raw) : {}
+    return all[dateStr] || null
+  } catch { return null }
+}
+
+export function saveReflection(dateStr, data) {
+  try {
+    const raw = localStorage.getItem(KEYS.reflection)
+    const all = raw ? JSON.parse(raw) : {}
+    all[dateStr] = data
+    localStorage.setItem(KEYS.reflection, JSON.stringify(all))
+  } catch { /* quota exceeded */ }
+}
+
+// ═══════════════════════════════════════════
+//  SAVED INSIGHTS STORAGE
+// ═══════════════════════════════════════════
+
+export function loadSavedInsights() {
+  try {
+    const raw = localStorage.getItem(KEYS.savedInsights)
+    return raw ? JSON.parse(raw) : []
+  } catch (err) { console.error('Failed to load savedInsights:', err); return [] }
+}
+
+export function saveSavedInsights(insights) {
+  localStorage.setItem(KEYS.savedInsights, JSON.stringify(insights))
 }

@@ -6,6 +6,7 @@ import { useDayLog } from '../../hooks/useDayLog'
 import { useHabits } from '../../hooks/useHabits'
 import TodayView from './TodayView'
 import WeekView from './WeekView'
+import SimulateButton from '../strategy/SimulateButton'
 
 const TABS = [
   { id: 'today', label: 'Today' },
@@ -55,14 +56,15 @@ export default function SchedulerPage() {
               </button>
             ))}
 
-            {/* XP today */}
-            {totalXpToday > 0 && (
-              <div className="ml-auto flex items-center gap-1">
+            {/* XP today + Optimize */}
+            <div className="ml-auto flex items-center gap-2">
+              {totalXpToday > 0 && (
                 <span className="text-[9px] font-['Press_Start_2P'] rs-gold-bright">
                   +{totalXpToday} XP
                 </span>
-              </div>
-            )}
+              )}
+              <SimulateButton type="schedule" label="Optimize" />
+            </div>
           </div>
 
           {/* Tab content */}

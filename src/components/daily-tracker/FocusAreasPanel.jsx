@@ -1,4 +1,5 @@
 import { PACKS, PACK_ORDER } from '../../data/packs'
+import SimulateButton from '../strategy/SimulateButton'
 
 export default function FocusAreasPanel({ rebalance }) {
   const { rates, average, weakest, daysAnalyzed } = rebalance
@@ -55,6 +56,9 @@ export default function FocusAreasPanel({ rebalance }) {
       </div>
       <div className="text-[9px] text-rs-text-dim text-center pt-1">
         Avg: {Math.round(average * 100)}% &middot; {daysAnalyzed}d window
+      </div>
+      <div className="text-center pt-1">
+        <SimulateButton type="rebalancing" label="Rebalance" />
       </div>
     </div>
   )

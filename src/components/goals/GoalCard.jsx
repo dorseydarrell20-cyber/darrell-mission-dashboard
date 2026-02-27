@@ -3,6 +3,7 @@ import { PACKS } from '../../data/packs'
 import { getTierLabel, getTierColor } from '../../utils/goalHelpers'
 import { XPBar } from '../shared/Panel'
 import MilestoneList from './MilestoneList'
+import SimulateButton from '../strategy/SimulateButton'
 
 function ChevronIcon({ open }) {
   return (
@@ -136,6 +137,7 @@ export default function GoalCard({
             >
               AI Breakdown
             </button>
+            <SimulateButton type="goal" id={goal.id} label="Simulate" />
             {!isCompleted && (
               <button
                 onClick={(e) => { e.stopPropagation(); onDelete(goal.id) }}

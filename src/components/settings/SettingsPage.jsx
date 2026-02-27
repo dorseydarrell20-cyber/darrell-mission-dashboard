@@ -4,6 +4,7 @@ import { Panel } from '../shared/Panel'
 import HabitEditor from './HabitEditor'
 import CategoryManager from './CategoryManager'
 import EnergySettings from './EnergySettings'
+import AISettings from './AISettings'
 import DataSection from './DataSection'
 import NotionSection from './NotionSection'
 
@@ -27,6 +28,9 @@ export default function SettingsPage() {
 
         <div className="rs-divider my-4" />
         <EnergySettings />
+
+        <div className="rs-divider my-4" />
+        <AISettings />
 
         <div className="rs-divider my-4" />
         <DataSection onReset={resetHabits} />

@@ -5,7 +5,7 @@ const NAV_ITEMS = [
   { to: '/scheduler', label: 'Schedule', icon: '\u{1F4C5}' },
   { to: '/goals', label: 'Goals', icon: '\u{1F3AF}' },
   { to: '/vision', label: 'Vision', icon: '\u{1F52E}' },
-  { to: '/settings', label: 'Settings', icon: '\u{2699}\u{FE0F}' },
+  { to: '/strategy', label: 'Strategy', icon: '\u2696' },
 ]
 
 export default function NavBar() {
