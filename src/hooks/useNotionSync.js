@@ -52,6 +52,9 @@ export function useNotionSync() {
     const controller = new AbortController()
     abortRef.current = controller
 
+    // Timeout after 30s to prevent memory leak on stalled requests
+    const timeoutId = setTimeout(() => controller.abort(), 30000)
+
     setSyncing(true)
     try {
       const res = await fetch(`${config.supabaseUrl}/functions/v1/notion-sync`, {
@@ -69,9 +72,10 @@ export function useNotionSync() {
       const data = await res.json()
       setNotionData({ tasks: data.tasks, syncedAt: data.syncedAt, error: null })
     } catch (err) {
-      if (err.name === 'AbortError') return // Silently ignore cancelled requests
+      if (err.name === 'AbortError') return // Silently ignore cancelled/timed-out requests
       setNotionData(prev => ({ ...prev, error: err.message }))
     } finally {
+      clearTimeout(timeoutId)
       if (!controller.signal.aborted) setSyncing(false)
     }
   }, [config.databaseId, config.supabaseUrl])

@@ -37,7 +37,6 @@ export function isMvdComplete(todayHabits, completedIds) {
 export function calcStreak(dayLogs, today) {
   let streak = 0
   let buffersUsed = 0
-  const sorted = Object.keys(dayLogs).sort().reverse()
 
   // Start from today and go backwards
   const d = new Date(today + 'T12:00:00')
@@ -54,7 +53,8 @@ export function calcStreak(dayLogs, today) {
         streak++
       } else {
         // Check buffer: max 1 skip per 7 days
-        if (buffersUsed < Math.floor((streak + 1) / 7) + 1) {
+        const maxBuffers = Math.min(Math.floor((streak + 1) / 7) + 1, 3)
+        if (buffersUsed < maxBuffers) {
           buffersUsed++
           streak++
         } else {
@@ -66,7 +66,8 @@ export function calcStreak(dayLogs, today) {
       // just don't count it
     } else {
       // No log for a past day
-      if (buffersUsed < Math.floor((streak + 1) / 7) + 1) {
+      const maxBuffers = Math.min(Math.floor((streak + 1) / 7) + 1, 3)
+      if (buffersUsed < maxBuffers) {
         buffersUsed++
         streak++
       } else {
@@ -185,9 +186,9 @@ export function calcPackCompletionRates(dayLogs, habits, today) {
   }
 
   // Reorder: lagging packs first (worst-first), then rest in original order
-  const sorted = [...lagging].sort((a, b) => rates[a] - rates[b])
+  const laggingSorted = [...lagging].sort((a, b) => rates[a] - rates[b])
   const rest = PACK_ORDER.filter(p => !lagging.includes(p))
-  const reorderedPacks = [...sorted, ...rest]
+  const reorderedPacks = [...laggingSorted, ...rest]
 
   return { rates, average, weakest, lagging, reorderedPacks, daysAnalyzed }
 }

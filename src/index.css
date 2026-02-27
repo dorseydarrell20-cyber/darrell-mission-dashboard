@@ -13,19 +13,31 @@
   --color-rs-border-light: #8b7432;
   --color-rs-gold: #c8a94e;
   --color-rs-gold-bright: #ffd700;
-  --color-rs-parchment: #d4c4a0;
+  --color-rs-parchment: #e8dcc0;
+  --color-rs-parchment-mid: #c8b898;
   --color-rs-parchment-dark: #b8a88a;
   --color-rs-text: #b8a88a;
   --color-rs-text-dim: #7a6c56;
   --color-rs-red: #8b2020;
   --color-rs-green: #2d7a2d;
   --color-rs-xp-green: #16a34a;
+  --color-rs-stone: #4a3d2c;
+  --color-rs-stone-dark: #1e1710;
+  --color-rs-stone-light: #5c4d38;
+  --color-rs-tab-active: #3d3225;
+  --color-rs-quest-complete: #00b300;
+  --color-rs-quest-locked: #cc0000;
   --color-pack-builder: #4a9eff;
   --color-pack-revenue: #50d890;
   --color-pack-creator: #ffb340;
   --color-pack-artist: #c084fc;
   --color-pack-body: #f87171;
   --color-pack-systems: #94a3b8;
+  --color-tier-master: #9b59b6;
+  --color-tier-elite: #00b4d8;
+  --color-tier-hard: #e67e22;
+  --color-tier-medium: #27ae60;
+  --color-tier-easy: #2ecc71;
 }
 
 /* ── Base ── */
@@ -359,4 +371,318 @@ body {
   background: rgba(217, 119, 6, 0.08);
   border-radius: 3px;
   padding: 8px 10px;
+}
+
+/* ═══════════════════════════════════════════
+   OSRS HYBRID REDESIGN — NEW STYLES
+   ═══════════════════════════════════════════ */
+
+/* ── Stone & Parchment Textures ── */
+.rs-stone-bg {
+  background:
+    repeating-linear-gradient(
+      45deg, transparent, transparent 2px,
+      rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px
+    ),
+    repeating-linear-gradient(
+      -45deg, transparent, transparent 2px,
+      rgba(255,255,255,0.02) 2px, rgba(255,255,255,0.02) 4px
+    ),
+    linear-gradient(180deg, #3a2e20 0%, #2b2016 100%);
+}
+
+.rs-parchment-bg {
+  background:
+    repeating-linear-gradient(
+      0deg, transparent,
+      rgba(139,116,50,0.04) 1px,
+      transparent 2px
+    ),
+    radial-gradient(ellipse at 50% 0%, rgba(232,220,192,0.08), transparent 70%),
+    linear-gradient(180deg, #3d3225 0%, #352b1f 100%);
+}
+
+.rs-leather-bg {
+  background:
+    repeating-linear-gradient(
+      0deg, transparent, transparent 3px,
+      rgba(0,0,0,0.03) 3px, rgba(0,0,0,0.03) 4px
+    ),
+    linear-gradient(180deg, #2d2419 0%, #251e14 100%);
+}
+
+/* ── Beveled Stone Panel (OSRS) ── */
+.rs-panel-stone {
+  position: relative;
+  border: 1px solid #4a3d2c;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow:
+    inset 1px 1px 0 0 #5c4d38,
+    inset -1px -1px 0 0 #1e1710,
+    0 0 0 1px rgba(0,0,0,0.6),
+    0 2px 8px rgba(0,0,0,0.4);
+}
+.rs-panel-stone .rs-panel-title {
+  background:
+    repeating-linear-gradient(
+      45deg, transparent, transparent 2px,
+      rgba(0,0,0,0.02) 2px, rgba(0,0,0,0.02) 4px
+    ),
+    linear-gradient(180deg, #4a3c28 0%, #3d3020 100%);
+  border-bottom: 1px solid #4a3d2c;
+  box-shadow:
+    inset 0 1px 0 rgba(200,169,78,0.12),
+    0 1px 0 rgba(0,0,0,0.3);
+}
+.rs-panel-stone .rs-panel-body {
+  background:
+    repeating-linear-gradient(
+      45deg, transparent, transparent 2px,
+      rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px
+    ),
+    repeating-linear-gradient(
+      -45deg, transparent, transparent 2px,
+      rgba(255,255,255,0.02) 2px, rgba(255,255,255,0.02) 4px
+    ),
+    linear-gradient(180deg, #3a2e20 0%, #2b2016 100%);
+}
+
+/* ── Parchment Panel Variant ── */
+.rs-panel-parchment .rs-panel-body {
+  background:
+    repeating-linear-gradient(
+      0deg, transparent,
+      rgba(139,116,50,0.04) 1px,
+      transparent 2px
+    ),
+    radial-gradient(ellipse at 50% 0%, rgba(232,220,192,0.08), transparent 70%),
+    linear-gradient(180deg, #3d3225 0%, #352b1f 100%);
+}
+
+/* ── Gold Primary Button ── */
+.rs-btn-gold {
+  background: linear-gradient(180deg, #c8a94e 0%, #b8960b 50%, #996515 100%);
+  border: 2px solid #daa520;
+  color: #1a1108;
+  text-shadow: 0 1px 0 rgba(255,215,0,0.3);
+  font-weight: 700;
+}
+.rs-btn-gold:hover {
+  background: linear-gradient(180deg, #daa520 0%, #c8a94e 50%, #b8960b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.2),
+    0 0 12px rgba(255,215,0,0.3),
+    0 2px 4px rgba(0,0,0,0.3);
+}
+.rs-btn-gold:active {
+  background: linear-gradient(180deg, #996515 0%, #b8960b 50%, #c8a94e 100%);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+  transform: translateY(1px);
+}
+
+/* ── Ghost Button ── */
+.rs-btn-ghost {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #c8a94e;
+  padding: 4px 10px;
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  transition: all 0.15s;
+}
+.rs-btn-ghost:hover {
+  border-color: rgba(200,169,78,0.3);
+  background: rgba(200,169,78,0.06);
+  text-shadow: 0 0 6px rgba(200,169,78,0.2);
+}
+
+/* ── RS Tab System ── */
+.rs-tab-bar {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid rgba(0,0,0,0.3);
+  background: linear-gradient(180deg, #2b2016 0%, #231a0f 100%);
+}
+
+.rs-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: #7a6c56;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s;
+  border: none;
+  background: transparent;
+  text-decoration: none;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+}
+.rs-tab:hover {
+  color: #b8a88a;
+  background: rgba(200,169,78,0.04);
+}
+.rs-tab-active {
+  color: #c8a94e;
+  background: linear-gradient(180deg, #3d3225 0%, #352b1f 100%);
+  text-shadow: 0 0 6px rgba(200,169,78,0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(200,169,78,0.15),
+    0 1px 0 rgba(0,0,0,0.3);
+}
+.rs-tab-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 20%;
+  right: 20%;
+  height: 2px;
+  background: #c8a94e;
+  box-shadow: 0 0 6px rgba(200,169,78,0.4);
+  border-radius: 1px 1px 0 0;
+}
+
+/* ── RS Tab Icon ── */
+.rs-tab .rs-icon {
+  width: 18px;
+  height: 18px;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+.rs-tab:hover .rs-icon { opacity: 0.8; }
+.rs-tab-active .rs-icon {
+  opacity: 1;
+  filter: drop-shadow(0 0 3px rgba(200,169,78,0.3));
+}
+
+/* ── Quest Status Text Colors (RS Convention) ── */
+.rs-quest-name-complete { color: #00b300; }
+.rs-quest-name-active { color: #e8dcc0; }
+.rs-quest-name-locked { color: #cc0000; }
+
+/* ── Skill Tile (RS Skills Panel) ── */
+.rs-skill-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 1px solid #4a3d2c;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #2b2016 0%, #231a0f 100%);
+  box-shadow:
+    inset 1px 1px 0 rgba(92,77,56,0.3),
+    inset -1px -1px 0 rgba(30,23,16,0.5);
+  transition: all 0.15s;
+  cursor: default;
+}
+.rs-skill-tile:hover {
+  border-color: #6b5626;
+  box-shadow:
+    inset 1px 1px 0 rgba(92,77,56,0.3),
+    inset -1px -1px 0 rgba(30,23,16,0.5),
+    0 0 6px rgba(200,169,78,0.1);
+}
+
+/* ── Goal Tier Colors ── */
+.rs-tier-master { border-left: 3px solid #9b59b6; }
+.rs-tier-elite  { border-left: 3px solid #00b4d8; }
+.rs-tier-hard   { border-left: 3px solid #e67e22; }
+.rs-tier-medium { border-left: 3px solid #27ae60; }
+.rs-tier-easy   { border-left: 3px solid #2ecc71; }
+
+/* ── NPC Dialogue (Strategy Lab) ── */
+.rs-npc-dialogue {
+  position: relative;
+  border: 1px solid #4a3d2c;
+  border-radius: 2px;
+  box-shadow:
+    inset 1px 1px 0 rgba(92,77,56,0.3),
+    inset -1px -1px 0 rgba(30,23,16,0.5),
+    0 2px 6px rgba(0,0,0,0.3);
+}
+.rs-npc-dialogue::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: #352b1f;
+  border-right: 1px solid #4a3d2c;
+  border-bottom: 1px solid #4a3d2c;
+  transform: rotate(45deg);
+}
+
+/* ── Collection Slot (Vision Board) ── */
+.rs-collection-slot {
+  border: 1px solid #4a3d2c;
+  border-radius: 2px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #2b2016 0%, #231a0f 100%);
+  box-shadow:
+    inset 1px 1px 0 rgba(92,77,56,0.2),
+    inset -1px -1px 0 rgba(30,23,16,0.4);
+  transition: all 0.2s;
+}
+.rs-collection-slot:hover {
+  border-color: #6b5626;
+  box-shadow:
+    inset 1px 1px 0 rgba(92,77,56,0.2),
+    inset -1px -1px 0 rgba(30,23,16,0.4),
+    0 0 8px rgba(200,169,78,0.15);
+}
+
+/* ── Stone Checkbox ── */
+.rs-stone-check {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #4a3d2c;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #1e1710 0%, #1a1108 100%);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  box-shadow:
+    inset 1px 1px 0 rgba(0,0,0,0.3),
+    inset -1px -1px 0 rgba(92,77,56,0.15);
+}
+.rs-stone-check-done {
+  background: linear-gradient(135deg, #b8860b, #daa520);
+  border-color: #c8a94e;
+  box-shadow: 0 0 4px rgba(200,169,78,0.3);
+}
+
+/* ── Mobile Bottom Nav ── */
+@media (max-width: 1023px) {
+  .rs-nav-mobile {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    border-top: 2px solid #6b5626;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.5);
+  }
+  .rs-main-with-bottom-nav {
+    padding-bottom: 64px;
+  }
+}
+
+/* ── RS Icon Base ── */
+.rs-icon {
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5));
 }

@@ -4,6 +4,16 @@ const KEYS = {
   config: 'dmb-config',
   notionConfig: 'dmb-notionConfig',
   notionTasks: 'dmb-notionTasks',
+  scheduledTasks: 'dmb-scheduledTasks',
+  timeBlocks: 'dmb-timeBlocks',
+  goals: 'dmb-goals',
+  milestones: 'dmb-milestones',
+  xpEvents: 'dmb-xpEvents',
+  visionItems: 'dmb-visionItems',
+  aiBriefing: 'dmb-ai-briefing',
+  aiSettings: 'dmb-ai-settings',
+  reflection: 'dmb-reflection',
+  savedInsights: 'dmb-saved-insights',
 }
 
 export function loadHabits() {
@@ -61,6 +71,80 @@ export function saveNotionTasks(data) {
   localStorage.setItem(KEYS.notionTasks, JSON.stringify(data))
 }
 
+export function loadScheduledTasks() {
+  try {
+    const raw = localStorage.getItem(KEYS.scheduledTasks)
+    return raw ? JSON.parse(raw) : null
+  } catch (err) { console.error('Failed to load scheduledTasks:', err); return null }
+}
+
+export function saveScheduledTasks(tasks) {
+  localStorage.setItem(KEYS.scheduledTasks, JSON.stringify(tasks))
+}
+
+export function loadTimeBlocks() {
+  try {
+    const raw = localStorage.getItem(KEYS.timeBlocks)
+    return raw ? JSON.parse(raw) : null
+  } catch (err) { console.error('Failed to load timeBlocks:', err); return null }
+}
+
+export function saveTimeBlocks(blocks) {
+  localStorage.setItem(KEYS.timeBlocks, JSON.stringify(blocks))
+}
+
+// ═══════════════════════════════════════════
+//  GOAL TRACKER STORAGE
+// ═══════════════════════════════════════════
+
+export function loadGoals() {
+  try {
+    const raw = localStorage.getItem(KEYS.goals)
+    return raw ? JSON.parse(raw) : []
+  } catch (err) { console.error('Failed to load goals:', err); return [] }
+}
+
+export function saveGoals(goals) {
+  localStorage.setItem(KEYS.goals, JSON.stringify(goals))
+}
+
+export function loadMilestones() {
+  try {
+    const raw = localStorage.getItem(KEYS.milestones)
+    return raw ? JSON.parse(raw) : []
+  } catch (err) { console.error('Failed to load milestones:', err); return [] }
+}
+
+export function saveMilestones(milestones) {
+  localStorage.setItem(KEYS.milestones, JSON.stringify(milestones))
+}
+
+export function loadXpEvents() {
+  try {
+    const raw = localStorage.getItem(KEYS.xpEvents)
+    return raw ? JSON.parse(raw) : []
+  } catch (err) { console.error('Failed to load xpEvents:', err); return [] }
+}
+
+export function saveXpEvents(events) {
+  localStorage.setItem(KEYS.xpEvents, JSON.stringify(events))
+}
+
+// ═══════════════════════════════════════════
+//  VISION BOARD STORAGE
+// ═══════════════════════════════════════════
+
+export function loadVisionItems() {
+  try {
+    const raw = localStorage.getItem(KEYS.visionItems)
+    return raw ? JSON.parse(raw) : []
+  } catch (err) { console.error('Failed to load visionItems:', err); return [] }
+}
+
+export function saveVisionItems(items) {
+  localStorage.setItem(KEYS.visionItems, JSON.stringify(items))
+}
+
 export function exportAllData() {
   return JSON.stringify({
     habits: loadHabits(),
@@ -108,4 +192,113 @@ export function importAllData(jsonStr) {
 
 export function clearAllData() {
   Object.values(KEYS).forEach(k => localStorage.removeItem(k))
+}
+
+// ═══════════════════════════════════════════
+//  SUPABASE CACHE HELPERS
+// ═══════════════════════════════════════════
+
+const CACHE_PREFIX = 'dmb-cache-'
+
+export function loadCache(key) {
+  try {
+    const raw = localStorage.getItem(CACHE_PREFIX + key)
+    return raw ? JSON.parse(raw) : null
+  } catch { return null }
+}
+
+export function saveCache(key, data) {
+  try {
+    localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(data))
+  } catch (err) {
+    if (err?.name === 'QuotaExceededError') {
+      console.warn('localStorage quota exceeded for cache key:', key)
+    }
+  }
+}
+
+export function clearCache(key) {
+  localStorage.removeItem(CACHE_PREFIX + key)
+}
+
+// ═══════════════════════════════════════════
+//  AI BRIEFING CACHE
+// ═══════════════════════════════════════════
+
+export function loadAIBriefingCache() {
+  try {
+    const raw = localStorage.getItem(KEYS.aiBriefing)
+    return raw ? JSON.parse(raw) : null
+  } catch { return null }
+}
+
+export function saveAIBriefingCache(data) {
+  try {
+    localStorage.setItem(KEYS.aiBriefing, JSON.stringify(data))
+  } catch (err) {
+    if (err?.name === 'QuotaExceededError') {
+      console.warn('localStorage quota exceeded for AI briefing cache')
+    }
+  }
+}
+
+// ═══════════════════════════════════════════
+//  AI SETTINGS
+// ═══════════════════════════════════════════
+
+export function loadAISettings() {
+  try {
+    const raw = localStorage.getItem(KEYS.aiSettings)
+    return raw ? JSON.parse(raw) : null
+  } catch { return null }
+}
+
+export function saveAISettings(settings) {
+  try {
+    localStorage.setItem(KEYS.aiSettings, JSON.stringify(settings))
+  } catch (err) {
+    if (err?.name === 'QuotaExceededError') {
+      console.warn('localStorage quota exceeded for AI settings')
+    }
+  }
+}
+
+// ═══════════════════════════════════════════
+//  REFLECTION
+// ═══════════════════════════════════════════
+
+export function loadReflection(dateStr) {
+  try {
+    const raw = localStorage.getItem(KEYS.reflection)
+    const all = raw ? JSON.parse(raw) : {}
+    return all[dateStr] || null
+  } catch { return null }
+}
+
+export function saveReflection(dateStr, data) {
+  try {
+    const raw = localStorage.getItem(KEYS.reflection)
+    const all = raw ? JSON.parse(raw) : {}
+    all[dateStr] = data
+    localStorage.setItem(KEYS.reflection, JSON.stringify(all))
+  } catch (err) {
+    if (err?.name === 'QuotaExceededError') {
+      console.warn('localStorage quota exceeded for reflection data')
+    }
+  }
+}
+
+// ═══════════════════════════════════════════
+//  SAVED INSIGHTS STORAGE
+// ═══════════════════════════════════════════
+
+export function loadSavedInsights() {
+  try {
+    const raw = localStorage.getItem(KEYS.savedInsights)
+    return raw ? JSON.parse(raw) : []
+  } catch (err) { console.error('Failed to load savedInsights:', err); return [] }
+}
+
+export function saveSavedInsights(insights) {
+  localStorage.setItem(KEYS.savedInsights, JSON.stringify(insights))
 }
