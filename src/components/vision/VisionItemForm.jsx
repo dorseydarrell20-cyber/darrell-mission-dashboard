@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { PACKS, PACK_ORDER } from '../../data/packs'
 import { isYouTube, getYouTubeThumbnail, getMediaTypeFromUrl } from '../../utils/visionHelpers'
+import RSIcon from '../shared/RSIcon'
 
 const MEDIA_TYPES = [
   { value: 'image_url', label: 'Image URL' },
@@ -95,16 +96,14 @@ export default function VisionItemForm({ item, onSave, onCancel }) {
         </div>
       )}
 
-      {/* File upload (placeholder -- stores locally for now) */}
+      {/* File upload (not yet available) */}
       {mediaType === 'file' && (
-        <div>
+        <div className="opacity-50">
           <label className="text-[10px] text-rs-text-dim uppercase tracking-wider block mb-1">
             File Upload
           </label>
           <div className="rs-input w-full text-xs text-rs-text-dim py-4 text-center">
-            File upload will use Supabase Storage -- coming soon.
-            <br />
-            Use Image URL or Video URL for now.
+            Not yet available. Use Image URL or Video URL for now.
           </div>
         </div>
       )}
@@ -150,7 +149,7 @@ export default function VisionItemForm({ item, onSave, onCancel }) {
           <option value="">None</option>
           {PACK_ORDER.map(slug => (
             <option key={slug} value={slug}>
-              {PACKS[slug].emoji} {PACKS[slug].name}
+              {PACKS[slug].name}
             </option>
           ))}
         </select>
@@ -180,7 +179,7 @@ export default function VisionItemForm({ item, onSave, onCancel }) {
                 src={url}
                 alt="Preview"
                 className="w-full max-h-48 object-cover"
-                onError={e => { e.target.style.display = 'none' }}
+                onError={e => { e.target.onerror = null; e.target.style.display = 'none'; e.target.parentElement.insertAdjacentHTML('beforeend', '<div class="py-6 text-center text-rs-text-dim text-xs">Image could not be loaded</div>') }}
               />
             )}
             {mediaType === 'video_url' && ytThumb && (

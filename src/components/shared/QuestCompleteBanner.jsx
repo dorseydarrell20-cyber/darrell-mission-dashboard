@@ -6,7 +6,7 @@ export default function QuestCompleteBanner({ show, message, onDismiss, tier = '
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onDismiss}>
-      <div className={`rs-quest-complete-banner rs-panel p-0 ${isEpic ? 'scale-110' : ''}`} onClick={e => e.stopPropagation()}>
+      <div className={`rs-quest-complete-banner rs-panel-stone rs-parchment-bg p-0 ${isEpic ? 'scale-110' : ''}`} onClick={e => e.stopPropagation()}>
         <div className="px-8 py-6 text-center">
           <div className={`rs-quest-complete-text font-['MedievalSharp'] mb-2 ${
             isEpic ? 'text-4xl' : isMedium ? 'text-3xl' : 'text-2xl'

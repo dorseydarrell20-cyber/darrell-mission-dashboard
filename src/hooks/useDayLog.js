@@ -9,6 +9,7 @@ import { DEFAULT_USER_ID } from './useSupabase'
 export function useDayLog(habits) {
   const [dayLogs, setDayLogs] = useState(() => loadDayLogs())
   const [today] = useState(() => toDateStr())
+  const [error, setError] = useState(null)
   const saveTimer = useRef(null)
 
   const template = getTemplate(today)
@@ -47,7 +48,11 @@ export function useDayLog(habits) {
           .order('log_date', { ascending: false })
           .limit(90)
 
-        if (error || !data) return
+        if (error) {
+          setError(error.message || 'Failed to fetch day logs')
+          return
+        }
+        if (!data) return
 
         // Also fetch completions
         const logIds = data.map(d => d.id)
@@ -80,11 +85,13 @@ export function useDayLog(habits) {
           }
         }
         setDayLogs(merged)
-      } catch {
-        // Silently fall back to localStorage
+      } catch (err) {
+        setError(err.message || 'Failed to fetch day logs')
       }
     })()
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on mount;
+    // dayLogs is read for merging but should not trigger re-fetch
+  }, [])
 
   const toggleHabit = useCallback((habitId) => {
     setDayLogs(prev => {
@@ -128,6 +135,7 @@ export function useDayLog(habits) {
     todayHabits,
     log,
     dayLogs,
+    error,
     toggleHabit,
     setEnergyLevel,
     setDayLogs,

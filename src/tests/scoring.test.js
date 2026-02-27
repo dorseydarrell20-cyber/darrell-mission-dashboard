@@ -167,6 +167,26 @@ describe('isHabitScheduled', () => {
   })
 })
 
+describe('calcPackStreak', () => {
+  it('returns 0 when no logs exist', () => {
+    const habits = [makeHabit('1', { pack: 'builder', schedule: 'both' })]
+    expect(calcPackStreak({}, habits, 'builder', '2026-01-15')).toBe(0)
+  })
+
+  it('counts consecutive days where all pack habits are complete', () => {
+    const habits = [
+      makeHabit('1', { pack: 'builder', schedule: 'both' }),
+      makeHabit('2', { pack: 'body', schedule: 'both' }),
+    ]
+    const logs = {
+      '2026-01-15': { template: 'workday', completed: ['1', '2'] },
+      '2026-01-14': { template: 'workday', completed: ['1', '2'] },
+      '2026-01-13': { template: 'workday', completed: ['2'] }, // builder incomplete
+    }
+    expect(calcPackStreak(logs, habits, 'builder', '2026-01-15')).toBe(2)
+  })
+})
+
 describe('calcPackCompletionRates', () => {
   it('returns empty for no data', () => {
     const result = calcPackCompletionRates({}, [], '2026-01-15')

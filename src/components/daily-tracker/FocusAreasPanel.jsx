@@ -1,4 +1,5 @@
 import { PACKS, PACK_ORDER } from '../../data/packs'
+import RSIcon from '../shared/RSIcon'
 import SimulateButton from '../strategy/SimulateButton'
 
 export default function FocusAreasPanel({ rebalance }) {
@@ -23,9 +24,16 @@ export default function FocusAreasPanel({ rebalance }) {
     <div className="space-y-2">
       {weakest && (
         <div className="rs-weakest-callout">
-          <div className="text-[10px] text-amber-400 font-bold mb-0.5">Weakest Link</div>
+          <div className="text-[10px] text-amber-400 font-bold mb-0.5 flex items-center gap-1">
+            <RSIcon name="warning" size={12} />
+            Weakest Link
+          </div>
           <div className="flex items-center gap-2">
-            <span>{PACKS[weakest].emoji}</span>
+            <RSIcon
+              name={PACKS[weakest].icon}
+              size={14}
+              style={{ color: `var(--color-${PACKS[weakest].color})` }}
+            />
             <span className="text-xs text-rs-parchment-dark font-semibold">{PACKS[weakest].name}</span>
             <span className="font-['Press_Start_2P'] text-[9px] text-amber-400 ml-auto">
               {Math.round(rates[weakest] * 100)}%
@@ -38,7 +46,11 @@ export default function FocusAreasPanel({ rebalance }) {
           <div key={packKey}>
             <div className="flex items-center justify-between mb-0.5">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs">{PACKS[packKey].emoji}</span>
+                <RSIcon
+                  name={PACKS[packKey].icon}
+                  size={12}
+                  style={{ color: `var(--color-${PACKS[packKey].color})` }}
+                />
                 <span className="text-[10px] text-rs-text-dim">{PACKS[packKey].name}</span>
               </div>
               <span className="font-['Press_Start_2P'] text-[8px] text-rs-text-dim">

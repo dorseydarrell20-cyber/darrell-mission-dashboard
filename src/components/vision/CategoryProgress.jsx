@@ -1,4 +1,5 @@
 import { PACKS, PACK_ORDER } from '../../data/packs'
+import RSIcon from '../shared/RSIcon'
 
 export default function CategoryProgress({ items }) {
   const countByCategory = {}
@@ -28,13 +29,18 @@ export default function CategoryProgress({ items }) {
             key={slug}
             className={`text-center transition-opacity ${dimmed ? 'opacity-40' : 'opacity-100'}`}
           >
-            <div className="text-base mb-0.5">{pack.emoji}</div>
+            <RSIcon
+              name={pack.icon}
+              size={16}
+              className="mx-auto mb-0.5"
+              style={{ color: `var(--color-${pack.color})` }}
+            />
             <div className="text-[9px] text-rs-text-dim uppercase tracking-wider mb-1">
               {pack.name}
             </div>
-            <div className="h-1.5 rounded-full overflow-hidden bg-rs-bg border border-rs-border/40">
+            <div className="h-1.5 rounded-sm overflow-hidden bg-rs-bg border border-rs-stone/40">
               <div
-                className="h-full rounded-full transition-all duration-500"
+                className="h-full rounded-sm transition-all duration-500"
                 style={{
                   width: `${pct}%`,
                   backgroundColor: `var(--color-${pack.color})`,

@@ -1,10 +1,20 @@
-export function Panel({ title, icon, children, className = '', bodyClass = '' }) {
+import RSIcon from './RSIcon'
+
+export function Panel({ title, icon, children, className = '', bodyClass = '', variant = 'stone' }) {
+  const panelCls = variant === 'parchment'
+    ? 'rs-panel-stone rs-panel-parchment'
+    : 'rs-panel-stone'
+
   return (
-    <div className={`rs-panel ${className}`}>
+    <div className={`${panelCls} ${className}`}>
       {title && (
         <div className="rs-panel-title">
-          {icon && <span className="text-base">{icon}</span>}
-          <span className="rs-gold text-sm font-bold tracking-wide uppercase">{title}</span>
+          {icon && (
+            typeof icon === 'string' && icon.length <= 20
+              ? <RSIcon name={icon} size={16} className="text-rs-gold" />
+              : <span className="text-base">{icon}</span>
+          )}
+          <span className="rs-gold text-sm font-bold tracking-wide uppercase font-['MedievalSharp']">{title}</span>
         </div>
       )}
       <div className={`rs-panel-body ${bodyClass}`}>{children}</div>

@@ -210,7 +210,11 @@ export function loadCache(key) {
 export function saveCache(key, data) {
   try {
     localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(data))
-  } catch { /* quota exceeded, silently ignore */ }
+  } catch (err) {
+    if (err?.name === 'QuotaExceededError') {
+      console.warn('localStorage quota exceeded for cache key:', key)
+    }
+  }
 }
 
 export function clearCache(key) {
@@ -231,7 +235,11 @@ export function loadAIBriefingCache() {
 export function saveAIBriefingCache(data) {
   try {
     localStorage.setItem(KEYS.aiBriefing, JSON.stringify(data))
-  } catch { /* quota exceeded */ }
+  } catch (err) {
+    if (err?.name === 'QuotaExceededError') {
+      console.warn('localStorage quota exceeded for AI briefing cache')
+    }
+  }
 }
 
 // ═══════════════════════════════════════════
@@ -248,7 +256,11 @@ export function loadAISettings() {
 export function saveAISettings(settings) {
   try {
     localStorage.setItem(KEYS.aiSettings, JSON.stringify(settings))
-  } catch { /* quota exceeded */ }
+  } catch (err) {
+    if (err?.name === 'QuotaExceededError') {
+      console.warn('localStorage quota exceeded for AI settings')
+    }
+  }
 }
 
 // ═══════════════════════════════════════════
@@ -269,7 +281,11 @@ export function saveReflection(dateStr, data) {
     const all = raw ? JSON.parse(raw) : {}
     all[dateStr] = data
     localStorage.setItem(KEYS.reflection, JSON.stringify(all))
-  } catch { /* quota exceeded */ }
+  } catch (err) {
+    if (err?.name === 'QuotaExceededError') {
+      console.warn('localStorage quota exceeded for reflection data')
+    }
+  }
 }
 
 // ═══════════════════════════════════════════

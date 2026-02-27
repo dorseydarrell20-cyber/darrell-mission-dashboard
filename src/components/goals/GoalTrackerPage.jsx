@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { Panel } from '../shared/Panel'
+import RSIcon from '../shared/RSIcon'
 import { useGoals } from '../../hooks/useGoals'
 import { getActiveGoals, TIER_ORDER } from '../../utils/goalHelpers'
 import GoalCard from './GoalCard'
@@ -14,28 +15,19 @@ const FILTERS = [
 
 export default function GoalTrackerPage() {
   const {
-    goals,
-    milestones,
-    celebration,
-    totalEventXp,
-    addGoal,
-    deleteGoal,
-    addMilestone,
-    completeMilestone,
-    dismissCelebration,
+    goals, milestones, celebration, totalEventXp,
+    addGoal, deleteGoal, addMilestone, completeMilestone, dismissCelebration,
   } = useGoals()
 
   const [filter, setFilter] = useState('active')
   const [showForm, setShowForm] = useState(false)
   const [toast, setToast] = useState(null)
 
-  // Filter goals
   const filteredGoals = useMemo(() => {
     let filtered = goals
     if (filter === 'active') filtered = getActiveGoals(goals)
     else if (filter === 'completed') filtered = goals.filter(g => g.status === 'completed')
 
-    // Sort by tier priority (decade first) then by creation date
     return [...filtered].sort((a, b) => {
       const tierA = TIER_ORDER.indexOf(a.tier)
       const tierB = TIER_ORDER.indexOf(b.tier)
@@ -59,8 +51,7 @@ export default function GoalTrackerPage() {
       <GoalCelebration celebration={celebration} onDismiss={dismissCelebration} />
 
       <div className="space-y-3">
-        {/* Header */}
-        <Panel title="Goal Tracker" icon="&#127919;">
+        <Panel title="Achievement Diary" icon="trophy">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
               <span className="font-['Press_Start_2P'] text-[9px] text-rs-gold">
@@ -72,19 +63,19 @@ export default function GoalTrackerPage() {
             </div>
             <button
               onClick={() => setShowForm(!showForm)}
-              className="rs-btn text-xs"
+              className="rs-btn text-xs flex items-center gap-1"
             >
-              {showForm ? 'Cancel' : '+ Add Goal'}
+              {showForm ? (
+                <><RSIcon name="x" size={12} /> Cancel</>
+              ) : (
+                <><RSIcon name="plus" size={12} /> Add Goal</>
+              )}
             </button>
           </div>
 
-          {/* Add goal form */}
           {showForm && (
-            <div className="mb-4 p-3 border border-rs-border/30 rounded bg-rs-bg/30">
-              <GoalForm
-                onSave={handleAddGoal}
-                onCancel={() => setShowForm(false)}
-              />
+            <div className="mb-4 p-3 border border-rs-stone/40 rounded-sm rs-stone-bg">
+              <GoalForm onSave={handleAddGoal} onCancel={() => setShowForm(false)} />
             </div>
           )}
 
@@ -94,9 +85,9 @@ export default function GoalTrackerPage() {
               <button
                 key={f.key}
                 onClick={() => setFilter(f.key)}
-                className={`text-[10px] px-3 py-1.5 rounded transition-colors ${
+                className={`text-[10px] px-3 py-1.5 rounded-sm transition-colors cursor-pointer ${
                   filter === f.key
-                    ? 'bg-rs-border/30 text-rs-gold border border-rs-border/50'
+                    ? 'bg-rs-stone/40 text-rs-gold border border-rs-stone'
                     : 'text-rs-text-dim hover:text-rs-parchment border border-transparent'
                 }`}
               >
@@ -127,7 +118,7 @@ export default function GoalTrackerPage() {
             </div>
           ) : (
             <div className="text-center py-8 text-rs-text-dim">
-              <div className="text-3xl mb-2">&#127919;</div>
+              <RSIcon name="trophy" size={32} className="mx-auto mb-2 text-rs-text-dim" />
               <div className="font-['MedievalSharp'] text-lg rs-gold mb-1">
                 {filter === 'completed' ? 'No completed goals yet' : 'No goals set'}
               </div>
@@ -137,11 +128,8 @@ export default function GoalTrackerPage() {
                   : 'Set your first quest to start tracking progress.'}
               </div>
               {filter !== 'completed' && !showForm && (
-                <button
-                  onClick={() => setShowForm(true)}
-                  className="rs-btn text-xs mt-3"
-                >
-                  + Create First Goal
+                <button onClick={() => setShowForm(true)} className="rs-btn text-xs mt-3 flex items-center gap-1 mx-auto">
+                  <RSIcon name="plus" size={12} /> Create First Goal
                 </button>
               )}
             </div>
@@ -149,9 +137,8 @@ export default function GoalTrackerPage() {
         </Panel>
       </div>
 
-      {/* Toast */}
       {toast && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-rs-panel border border-rs-border rounded px-4 py-2 text-xs text-rs-parchment shadow-lg animate-[quest-flash_0.3s_ease-out]">
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 rs-panel-stone rs-stone-bg px-4 py-2 text-xs text-rs-parchment shadow-lg animate-[quest-flash_0.3s_ease-out]">
           {toast}
         </div>
       )}

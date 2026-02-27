@@ -4,13 +4,11 @@ import { DEFAULT_USER_ID } from './useSupabase'
 import { loadSavedInsights, saveSavedInsights } from '../utils/storage'
 
 export function useSavedInsights() {
-  const [insights, setInsights] = useState([])
+  // Use localStorage cache as initial value so UI renders immediately
+  const [insights, setInsights] = useState(() => loadSavedInsights())
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const cached = loadSavedInsights()
-    if (cached.length) setInsights(cached)
-
     if (supabase) {
       supabase
         .from('ai_saved_insights')

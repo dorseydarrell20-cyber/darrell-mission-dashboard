@@ -1,3 +1,5 @@
+import RSIcon from '../shared/RSIcon'
+
 export default function EnergyBanner({ energyLevel, onUndo }) {
   if (!energyLevel || energyLevel === 'deep_focus' || energyLevel === 'active') return null
 
@@ -8,10 +10,10 @@ export default function EnergyBanner({ energyLevel, onUndo }) {
     : 'High-priority tasks may be rescheduled'
 
   return (
-    <div className="flex items-center justify-between gap-3 px-3 py-2 rounded border border-amber-700/50 bg-amber-900/20">
+    <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-[2px] border border-amber-700/50 bg-amber-900/20">
       <div className="flex items-center gap-2 min-w-0">
-        <span className="text-amber-400 text-base shrink-0">
-          {isLow ? '\u26A0' : '\u26A1'}
+        <span className="text-amber-400 shrink-0">
+          <RSIcon name={isLow ? 'warning' : 'zap'} size={16} />
         </span>
         <div className="min-w-0">
           <div className="text-amber-300 text-xs font-bold truncate">{label}</div>

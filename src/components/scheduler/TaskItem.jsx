@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { PACKS, PACK_ORDER } from '../../data/packs'
+import RSIcon from '../shared/RSIcon'
 
 const SOURCE_LABELS = {
   manual: null,
@@ -17,6 +19,8 @@ const PRIORITY_COLORS = {
 }
 
 export default function TaskItem({ task, onComplete, onDefer, isDragOverlay = false }) {
+  const [optimisticDone, setOptimisticDone] = useState(null)
+
   const {
     attributes,
     listeners,
@@ -37,7 +41,12 @@ export default function TaskItem({ task, onComplete, onDefer, isDragOverlay = fa
         opacity: isDragging ? 0.4 : 1,
       }
 
-  const isDone = task.status === 'done'
+  const isDone = optimisticDone !== null ? optimisticDone : task.status === 'done'
+
+  function handleComplete() {
+    setOptimisticDone(task.status !== 'done')
+    onComplete?.(task.id)
+  }
 
   // Find category info
   const packSlug = PACK_ORDER.find(p => {
@@ -60,15 +69,15 @@ export default function TaskItem({ task, onComplete, onDefer, isDragOverlay = fa
       <div
         {...attributes}
         {...listeners}
-        className="cursor-grab active:cursor-grabbing text-rs-text-dim hover:text-rs-gold text-xs shrink-0 select-none"
+        className="cursor-grab active:cursor-grabbing text-rs-text-dim hover:text-rs-gold shrink-0 select-none"
         title="Drag to reorder"
       >
-        &#9776;
+        <RSIcon name="grip" size={14} />
       </div>
 
       {/* Checkbox */}
       <button
-        onClick={() => onComplete?.(task.id)}
+        onClick={handleComplete}
         className={`shrink-0 w-4 h-4 rounded-sm border-2 flex items-center justify-center transition-all ${
           isDone
             ? 'border-rs-gold bg-gradient-to-br from-amber-700 to-amber-600'

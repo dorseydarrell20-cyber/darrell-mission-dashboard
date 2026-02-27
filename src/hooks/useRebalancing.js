@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { toDateStr } from '../utils/dates'
-import { loadDayLogs } from '../utils/storage'
+import { loadDayLogs, loadHabits } from '../utils/storage'
 import { useAISettings } from './useAISettings'
 
 export function useRebalancing() {
@@ -10,6 +10,11 @@ export function useRebalancing() {
 
   const imbalanceReport = useMemo(() => {
     const dayLogs = loadDayLogs()
+    const habits = loadHabits() || []
+    const habitMap = {}
+    for (const h of habits) {
+      habitMap[h.id] = h
+    }
     const today = new Date()
     const categoryXp = {}
 
@@ -21,14 +26,14 @@ export function useRebalancing() {
       const log = dayLogs[dateStr]
       if (!log) continue
 
-      // Aggregate XP by category from completions
+      // Aggregate XP by category (pack) from completions
       const xpEarned = log.xpEarned || 0
       const completed = log.completed || []
-      // Without per-habit category data, distribute evenly
       if (completed.length > 0) {
         const perHabit = xpEarned / completed.length
         for (const habitId of completed) {
-          const cat = habitId.split('-')[0] || 'general'
+          const habit = habitMap[habitId]
+          const cat = habit?.pack || 'general'
           categoryXp[cat] = (categoryXp[cat] || 0) + perHabit
         }
       }

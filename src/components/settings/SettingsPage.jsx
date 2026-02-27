@@ -14,7 +14,7 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      <Panel title="Settings" icon={'\u{2699}\u{FE0F}'}>
+      <Panel title="Settings" icon="settings">
         <HabitEditor
           habits={habits}
           onUpdate={updateHabit}

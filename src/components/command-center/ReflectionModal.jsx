@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RSIcon from '../shared/RSIcon'
 
 export default function ReflectionModal({ onClose, onSave }) {
   const [rating, setRating] = useState(0)
@@ -17,18 +18,19 @@ export default function ReflectionModal({ onClose, onSave }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div
-        className="bg-rs-panel border border-rs-border rounded max-w-sm w-full p-4"
+        className="rs-panel-stone rs-parchment-bg max-w-sm w-full p-4"
         onClick={e => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-['MedievalSharp'] rs-gold text-base">Daily Reflection</h2>
-          <button onClick={onClose} className="text-rs-text-dim hover:text-rs-parchment text-lg leading-none">
-            {'\u00D7'}
+          <h2 className="font-['MedievalSharp'] rs-gold text-base flex items-center gap-2">
+            <RSIcon name="book" size={16} className="text-rs-gold" />
+            Daily Reflection
+          </h2>
+          <button onClick={onClose} className="text-rs-text-dim hover:text-rs-parchment transition-colors">
+            <RSIcon name="x" size={16} />
           </button>
         </div>
 
-        {/* Star Rating */}
         <div className="mb-4">
           <div className="text-xs text-rs-parchment-dark mb-2">How was your day?</div>
           <div className="flex gap-1">
@@ -36,41 +38,38 @@ export default function ReflectionModal({ onClose, onSave }) {
               <button
                 key={star}
                 onClick={() => setRating(star)}
-                className={`text-2xl transition-colors ${
-                  star <= rating ? 'text-rs-gold' : 'text-rs-border/50 hover:text-rs-border'
+                className={`transition-colors cursor-pointer ${
+                  star <= rating ? 'text-rs-gold' : 'text-rs-stone hover:text-rs-border'
                 }`}
               >
-                {star <= rating ? '\u2605' : '\u2606'}
+                <RSIcon name="star" size={24} />
               </button>
             ))}
           </div>
         </div>
 
-        {/* What went well */}
         <div className="mb-3">
           <label className="text-xs text-rs-parchment-dark block mb-1">What went well?</label>
           <textarea
             value={notesWell}
             onChange={e => setNotesWell(e.target.value)}
             rows={3}
-            className="w-full text-xs bg-rs-bg border border-rs-border/30 rounded px-2 py-1.5 text-rs-parchment placeholder:text-rs-text-dim/50 resize-none focus:outline-none focus:border-rs-gold/50"
+            className="rs-input w-full text-xs resize-none"
             placeholder="Optional..."
           />
         </div>
 
-        {/* What could improve */}
         <div className="mb-4">
           <label className="text-xs text-rs-parchment-dark block mb-1">What could improve?</label>
           <textarea
             value={notesImprove}
             onChange={e => setNotesImprove(e.target.value)}
             rows={3}
-            className="w-full text-xs bg-rs-bg border border-rs-border/30 rounded px-2 py-1.5 text-rs-parchment placeholder:text-rs-text-dim/50 resize-none focus:outline-none focus:border-rs-gold/50"
+            className="rs-input w-full text-xs resize-none"
             placeholder="Optional..."
           />
         </div>
 
-        {/* Save */}
         <button
           onClick={handleSave}
           disabled={rating === 0 || saving}

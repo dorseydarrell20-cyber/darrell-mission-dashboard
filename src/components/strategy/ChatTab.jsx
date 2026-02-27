@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import ChatMessage from './ChatMessage'
 import QuickPrompts from './QuickPrompts'
+import RSIcon from '../shared/RSIcon'
 
 export default function ChatTab({ messages, loading, error, onSend, onSaveInsight }) {
   const [input, setInput] = useState('')
@@ -8,8 +9,11 @@ export default function ChatTab({ messages, loading, error, onSend, onSaveInsigh
   const scrollRef = useRef(null)
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    const el = scrollRef.current
+    if (!el) return
+    const isNearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 100
+    if (isNearBottom) {
+      el.scrollTop = el.scrollHeight
     }
   }, [messages, loading])
 
@@ -58,7 +62,7 @@ export default function ChatTab({ messages, loading, error, onSend, onSaveInsigh
         {/* Typing indicator */}
         {loading && (
           <div className="flex justify-start">
-            <div className="bg-rs-panel-light/30 border border-rs-border/30 rounded px-3 py-2">
+            <div className="rs-npc-dialogue px-3 py-2">
               <div className="flex gap-1">
                 <span className="w-1.5 h-1.5 bg-rs-text-dim rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                 <span className="w-1.5 h-1.5 bg-rs-text-dim rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
@@ -93,8 +97,9 @@ export default function ChatTab({ messages, loading, error, onSend, onSaveInsigh
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="rs-btn text-[10px] py-2 px-4 disabled:opacity-30"
+          className="rs-btn text-[10px] py-2 px-4 disabled:opacity-30 flex items-center gap-1"
         >
+          <RSIcon name="send" size={12} />
           Send
         </button>
       </form>

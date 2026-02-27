@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { toDateStr } from '../utils/dates'
 import { loadAIBriefingCache, saveAIBriefingCache } from '../utils/storage'
 
@@ -12,6 +12,8 @@ export function useAIBriefing() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [regenerationsLeft, setRegenerationsLeft] = useState(MAX_REGENERATIONS)
+  const regenerationsRef = useRef(regenerationsLeft)
+  regenerationsRef.current = regenerationsLeft
 
   const fetchBriefing = useCallback(async (force = false) => {
     if (!SUPABASE_URL) {
@@ -51,9 +53,11 @@ export function useAIBriefing() {
       setDailyBriefing(data.daily || data.briefing || null)
       setWeeklyBriefing(data.weekly || null)
 
+      // Read from ref to avoid stale closure; regenerationsLeft is excluded
+      // from deps to prevent infinite re-creation of fetchBriefing
       const regsLeft = force
-        ? Math.max(0, regenerationsLeft - 1)
-        : regenerationsLeft
+        ? Math.max(0, regenerationsRef.current - 1)
+        : regenerationsRef.current
 
       setRegenerationsLeft(regsLeft)
 
@@ -68,7 +72,9 @@ export function useAIBriefing() {
     } finally {
       setLoading(false)
     }
-  }, [today, regenerationsLeft])
+    // regenerationsLeft intentionally excluded — read via regenerationsRef
+    // to avoid infinite loop (fetchBriefing changes -> effect re-runs -> fetches again)
+  }, [today])
 
   useEffect(() => {
     fetchBriefing()

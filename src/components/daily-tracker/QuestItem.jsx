@@ -1,4 +1,5 @@
 import { memo, useCallback } from 'react'
+import RSIcon from '../shared/RSIcon'
 
 export default memo(function QuestItem({ habit, completed, onToggle }) {
   const handleClick = useCallback(() => onToggle(habit.id), [onToggle, habit.id])
@@ -7,18 +8,14 @@ export default memo(function QuestItem({ habit, completed, onToggle }) {
       onClick={handleClick}
       className={`rs-quest ${completed ? 'rs-quest-done' : ''}`}
     >
-      <div className="rs-quest-check">
-        {completed && (
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ffd700" strokeWidth="4">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-        )}
+      <div className={completed ? 'rs-stone-check rs-stone-check-done' : 'rs-stone-check'}>
+        {completed && <RSIcon name="check" size={10} className="text-rs-gold-bright" />}
       </div>
 
       <span className={`flex-1 text-[13px] ${
         completed
-          ? 'text-rs-gold line-through decoration-rs-border'
-          : 'text-rs-parchment-dark'
+          ? 'rs-quest-name-complete line-through decoration-rs-stone/40'
+          : 'rs-quest-name-active'
       }`}>
         {habit.name}
       </span>
@@ -34,7 +31,7 @@ export default memo(function QuestItem({ habit, completed, onToggle }) {
             MVD
           </span>
         )}
-        {habit.keystone && <span className="rs-gold-bright text-sm" aria-label="Keystone habit">&#9733;</span>}
+        {habit.keystone && <RSIcon name="star" size={14} className="text-rs-gold-bright" />}
         <span className="font-['Press_Start_2P'] text-[8px] text-rs-text-dim">{habit.xp}xp</span>
       </div>
     </div>

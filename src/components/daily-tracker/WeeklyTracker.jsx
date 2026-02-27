@@ -1,5 +1,6 @@
 import { getWeekDates, dayName } from '../../utils/dates'
 import { isDayComplete } from '../../utils/scoring'
+import RSIcon from '../shared/RSIcon'
 
 export default function WeeklyTracker({ dayLogs, today }) {
   const weekDates = getWeekDates(today)
@@ -22,7 +23,7 @@ export default function WeeklyTracker({ dayLogs, today }) {
           return (
             <div key={dateStr} className="text-center">
               <div className="text-[8px] text-rs-text-dim mb-1">{dayName(dateStr)}</div>
-              <div className={`w-8 h-8 mx-auto rounded-sm flex items-center justify-center border transition-all ${
+              <div className={`w-8 h-8 mx-auto rounded-[2px] flex items-center justify-center border transition-all ${
                 complete
                   ? 'border-rs-gold bg-rs-gold/20 shadow-[0_0_8px_rgba(200,169,78,0.3)]'
                   : isToday
@@ -32,7 +33,7 @@ export default function WeeklyTracker({ dayLogs, today }) {
                       : 'border-rs-border/30 bg-rs-bg/50'
               }`}>
                 {complete ? (
-                  <span className="rs-gold text-xs font-bold">&#10003;</span>
+                  <RSIcon name="check" size={14} className="text-rs-gold-bright" />
                 ) : isToday ? (
                   <span className="w-2 h-2 rounded-full bg-rs-gold" />
                 ) : (

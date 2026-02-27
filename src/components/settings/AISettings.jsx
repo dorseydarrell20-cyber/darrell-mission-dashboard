@@ -1,4 +1,5 @@
 import { useAISettings } from '../../hooks/useAISettings'
+import RSIcon from '../shared/RSIcon'
 
 const PERSONALITY_OPTIONS = [
   { value: 'casual', label: 'Casual', desc: '"Hey, nice job finishing 3 tasks today!"' },
@@ -17,7 +18,9 @@ export default function AISettings() {
 
   return (
     <div>
-      <span className="rs-gold text-sm font-bold block mb-3">{'\u{1F916}'} AI Settings</span>
+      <span className="rs-gold text-sm font-bold block mb-3 font-['MedievalSharp'] flex items-center gap-1.5">
+        <RSIcon name="brain" size={16} className="text-rs-gold" /> AI Settings
+      </span>
 
       {/* Quest Master Personality */}
       <div className="mb-4">

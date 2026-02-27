@@ -1,6 +1,7 @@
 import { useEffect, useCallback } from 'react'
 import { PACKS } from '../../data/packs'
 import { getEmbedUrl } from '../../utils/visionHelpers'
+import RSIcon from '../shared/RSIcon'
 
 export default function VisionModal({ item, items, onClose, onNavigate }) {
   const currentIndex = item ? items.findIndex(i => i.id === item.id) : -1
@@ -44,7 +45,7 @@ export default function VisionModal({ item, items, onClose, onNavigate }) {
       {/* Content */}
       <div
         className="relative max-w-4xl w-full max-h-[90vh] overflow-y-auto
-                   bg-rs-panel border-2 border-rs-border rounded"
+                   rs-panel-stone"
         onClick={e => e.stopPropagation()}
       >
         {/* Close button */}
@@ -54,7 +55,7 @@ export default function VisionModal({ item, items, onClose, onNavigate }) {
                      flex items-center justify-center transition-colors"
           onClick={onClose}
         >
-          &#10005;
+          <RSIcon name="x" size={16} />
         </button>
 
         {/* Media display */}
@@ -67,7 +68,7 @@ export default function VisionModal({ item, items, onClose, onNavigate }) {
             />
           )}
 
-          {item.mediaType === 'video_url' && embedUrl && (
+          {item.mediaType === 'video_url' && embedUrl && embedUrl.startsWith('https://') && (
             <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
               <iframe
                 src={embedUrl}
@@ -75,20 +76,21 @@ export default function VisionModal({ item, items, onClose, onNavigate }) {
                 className="absolute inset-0 w-full h-full"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
+                sandbox="allow-scripts allow-same-origin allow-presentation"
               />
             </div>
           )}
 
           {isExternalVideo && (
             <div className="py-12 text-center bg-rs-bg">
-              <div className="text-3xl mb-3">&#127909;</div>
+              <RSIcon name="video" size={32} className="mx-auto mb-3 text-rs-text-dim" />
               <a
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rs-btn inline-block"
+                className="rs-btn inline-flex items-center gap-1"
               >
-                Open Video &#8599;
+                Open Video <RSIcon name="external-link" size={12} />
               </a>
             </div>
           )}
@@ -109,7 +111,7 @@ export default function VisionModal({ item, items, onClose, onNavigate }) {
 
           {item.mediaType === 'file' && (
             <div className="py-12 text-center bg-rs-bg">
-              <div className="text-4xl mb-2">&#128196;</div>
+              <RSIcon name="file-text" size={40} className="mx-auto mb-2 text-rs-text-dim" />
               <div className="text-sm text-rs-text-dim">{item.title || item.url || 'File'}</div>
             </div>
           )}
@@ -128,14 +130,14 @@ export default function VisionModal({ item, items, onClose, onNavigate }) {
           <div className="flex items-center gap-2 flex-wrap">
             {pack && (
               <span
-                className="text-[9px] px-2 py-0.5 rounded border"
+                className="text-[9px] px-2 py-0.5 rounded border flex items-center gap-1"
                 style={{
                   borderColor: `var(--color-${pack.color})`,
                   color: `var(--color-${pack.color})`,
                   backgroundColor: `color-mix(in srgb, var(--color-${pack.color}) 10%, transparent)`,
                 }}
               >
-                {pack.emoji} {pack.name}
+                <RSIcon name={pack.icon} size={10} /> {pack.name}
               </span>
             )}
 
@@ -157,7 +159,7 @@ export default function VisionModal({ item, items, onClose, onNavigate }) {
                            hover:text-rs-gold flex items-center justify-center transition-colors"
                 onClick={() => navigateBy(-1)}
               >
-                &#9664;
+                <RSIcon name="chevron-left" size={18} />
               </button>
             )}
             {currentIndex < items.length - 1 && (
@@ -167,7 +169,7 @@ export default function VisionModal({ item, items, onClose, onNavigate }) {
                            hover:text-rs-gold flex items-center justify-center transition-colors"
                 onClick={() => navigateBy(1)}
               >
-                &#9654;
+                <RSIcon name="chevron-right" size={18} />
               </button>
             )}
           </>

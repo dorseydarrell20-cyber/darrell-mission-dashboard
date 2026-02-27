@@ -27,15 +27,20 @@ export default function GoalForm({ onSave, onCancel, initial }) {
     }
   }
 
+  const today = new Date().toISOString().slice(0, 10)
+
   function handleSubmit(e) {
     e.preventDefault()
     if (!title.trim()) return
+    const xp = Number(xpReward)
+    if (xp < 0) return
+    if (targetDate && targetDate < today) return
     onSave({
       title: title.trim(),
       tier,
       category_id: categoryId || null,
       target_date: targetDate || null,
-      xp_reward: Number(xpReward) || getTierXpDefault(tier),
+      xp_reward: xp || getTierXpDefault(tier),
       description: description.trim(),
     })
   }
@@ -84,7 +89,7 @@ export default function GoalForm({ onSave, onCancel, initial }) {
           >
             <option value="">None</option>
             {PACK_ORDER.map(slug => (
-              <option key={slug} value={slug}>{PACKS[slug].emoji} {PACKS[slug].name}</option>
+              <option key={slug} value={slug}>{PACKS[slug].name}</option>
             ))}
           </select>
         </div>
@@ -100,6 +105,7 @@ export default function GoalForm({ onSave, onCancel, initial }) {
             type="date"
             value={targetDate}
             onChange={e => setTargetDate(e.target.value)}
+            min={today}
             className="rs-input w-full text-xs"
           />
         </div>
@@ -111,7 +117,7 @@ export default function GoalForm({ onSave, onCancel, initial }) {
             type="number"
             value={xpReward}
             onChange={e => setXpReward(e.target.value)}
-            min={10}
+            min={0}
             max={5000}
             className="rs-input w-full text-xs"
           />

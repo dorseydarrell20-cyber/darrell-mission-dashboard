@@ -1,8 +1,10 @@
+import RSIcon from '../shared/RSIcon'
+
 const PROMPTS = [
-  { label: 'Where should I focus?', type: 'rebalancing', icon: '\u{1F3AF}' },
-  { label: 'Am I burning out?', type: 'schedule', icon: '\u{1F525}' },
-  { label: 'When will I reach my goal?', type: 'goal_timeline', icon: '\u{1F4C8}' },
-  { label: 'Ask anything...', type: 'custom', icon: '\u{1F4AC}' },
+  { label: 'Where should I focus?', type: 'rebalancing', icon: 'target' },
+  { label: 'Am I burning out?', type: 'schedule', icon: 'flame' },
+  { label: 'When will I reach my goal?', type: 'goal_timeline', icon: 'chart' },
+  { label: 'Ask anything...', type: 'custom', icon: 'message' },
 ]
 
 export default function QuickPrompts({ onSelect, onFocusInput }) {
@@ -20,9 +22,9 @@ export default function QuickPrompts({ onSelect, onFocusInput }) {
                 onSelect(p.label, p.type)
               }
             }}
-            className="rs-btn text-[10px] py-2 px-3 flex items-center gap-1.5"
+            className="rs-btn text-[10px] py-2 px-3 flex items-center gap-1.5 cursor-pointer"
           >
-            <span>{p.icon}</span>
+            <RSIcon name={p.icon} size={12} />
             <span>{p.label}</span>
           </button>
         ))}

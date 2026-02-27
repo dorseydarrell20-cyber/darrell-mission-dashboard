@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
 import { groupByPack } from '../../utils/templates'
 import { PACKS, PACK_ORDER } from '../../data/packs'
+import RSIcon from '../shared/RSIcon'
 import QuestItem from './QuestItem'
 
 export default function QuestLog({ todayHabits, log, onToggle, packOrder, laggingPacks }) {
@@ -26,7 +27,11 @@ export default function QuestLog({ todayHabits, log, onToggle, packOrder, laggin
               onClick={() => setCollapsed(prev => ({ ...prev, [packKey]: !prev[packKey] }))}
               className={`rs-category ${allDone ? 'rs-category-complete' : ''}`}
             >
-              <span className="text-base">{pack.emoji}</span>
+              <RSIcon
+                name={pack.icon}
+                size={16}
+                style={{ color: `var(--color-${pack.color})` }}
+              />
               <span className={`text-sm font-semibold flex-1 ${allDone ? 'rs-gold' : 'text-rs-parchment-dark'}`}>
                 {pack.name}
               </span>
@@ -34,10 +39,12 @@ export default function QuestLog({ todayHabits, log, onToggle, packOrder, laggin
               <span className={`font-['Press_Start_2P'] text-[9px] ${allDone ? 'rs-gold' : 'text-rs-text-dim'}`}>
                 {done}/{habits.length}
               </span>
-              {allDone && <span className="rs-gold-bright">&#10003;</span>}
-              <span className={`text-rs-text-dim text-xs transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}`}>
-                &#9660;
-              </span>
+              {allDone && <RSIcon name="check" size={14} className="text-rs-gold-bright" />}
+              <RSIcon
+                name="chevron-down"
+                size={12}
+                className={`text-rs-text-dim transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}`}
+              />
             </div>
             {!isCollapsed && habits.map(habit => (
               <QuestItem

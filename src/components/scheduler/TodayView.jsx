@@ -14,6 +14,7 @@ import OverflowQueue from './OverflowQueue'
 import TaskItem from './TaskItem'
 import TaskForm from './TaskForm'
 import EnergyBanner from './EnergyBanner'
+import RSIcon from '../shared/RSIcon'
 import { toDateStr, formatDateShort } from '../../utils/dates'
 
 export default function TodayView({
@@ -131,9 +132,9 @@ export default function TodayView({
         </div>
         <button
           onClick={() => setShowForm(prev => !prev)}
-          className="rs-btn text-[10px] px-3 py-1"
+          className="rs-btn text-[10px] px-3 py-1 flex items-center gap-1"
         >
-          {showForm ? 'Cancel' : '+ Add Task'}
+          {showForm ? <><RSIcon name="x" size={10} /> Cancel</> : <><RSIcon name="plus" size={10} /> Add Task</>}
         </button>
       </div>
 
@@ -184,7 +185,7 @@ export default function TodayView({
       {/* Empty state */}
       {todayTasks.length === 0 && overflow.length === 0 && !showForm && (
         <div className="text-center py-6 text-rs-text-dim">
-          <div className="text-3xl mb-2">&#128197;</div>
+          <RSIcon name="calendar" size={32} className="mx-auto mb-2 text-rs-gold/40" />
           <div className="font-['MedievalSharp'] text-lg rs-gold mb-1">No tasks yet</div>
           <div className="text-xs">Add your first task to start scheduling your day</div>
         </div>

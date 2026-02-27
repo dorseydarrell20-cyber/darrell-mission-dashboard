@@ -1,3 +1,5 @@
+import RSIcon from '../shared/RSIcon'
+
 function renderMarkdown(text) {
   return text
     .split('\n')
@@ -53,10 +55,10 @@ export default function ChatMessage({ message, onSave }) {
 
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
-      <div className={`max-w-[85%] rounded px-3 py-2 border ${
+      <div className={`max-w-[85%] px-3 py-2 ${
         isUser
-          ? 'bg-rs-gold/10 border-rs-gold/30'
-          : 'bg-rs-panel-light/30 border-rs-border/30'
+          ? 'rs-panel-stone rs-stone-bg rounded-[2px]'
+          : 'rs-npc-dialogue'
       }`}>
         <div className="text-rs-parchment leading-relaxed">
           {renderMarkdown(message.content)}
@@ -68,8 +70,9 @@ export default function ChatMessage({ message, onSave }) {
           {!isUser && onSave && (
             <button
               onClick={() => onSave(message)}
-              className="rs-btn text-[9px] py-0.5 px-1.5 opacity-70 hover:opacity-100"
+              className="rs-btn text-[9px] py-0.5 px-1.5 opacity-70 hover:opacity-100 flex items-center gap-1"
             >
+              <RSIcon name="bookmark" size={10} />
               Save
             </button>
           )}

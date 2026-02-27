@@ -68,33 +68,36 @@ export function useGoals() {
 
   const addMilestone = useCallback((milestoneData) => {
     const now = new Date().toISOString()
-    const goalMilestones = milestones.filter(m => m.goal_id === milestoneData.goal_id)
-    const newMilestone = {
-      id: uuid(),
-      user_id: DEFAULT_USER_ID,
-      goal_id: milestoneData.goal_id,
-      title: milestoneData.title,
-      xp_reward: milestoneData.xp_reward || 50,
-      is_boss_fight: milestoneData.is_boss_fight || false,
-      status: milestoneData.status || 'active',
-      sort_order: milestoneData.sort_order ?? goalMilestones.length,
-      created_at: now,
-      updated_at: now,
-    }
+    let newMilestone = null
     setMilestones(prev => {
-      const next = [...prev, newMilestone]
-      // Recalculate parent goal progress
-      const goal = goals.find(g => g.id === milestoneData.goal_id)
-      if (goal) {
-        const pct = calcGoalProgress(goal, next)
-        setGoals(gPrev => gPrev.map(g =>
-          g.id === goal.id ? { ...g, progress_pct: pct, updated_at: new Date().toISOString() } : g
-        ))
+      const goalMilestones = prev.filter(m => m.goal_id === milestoneData.goal_id)
+      newMilestone = {
+        id: uuid(),
+        user_id: DEFAULT_USER_ID,
+        goal_id: milestoneData.goal_id,
+        title: milestoneData.title,
+        xp_reward: milestoneData.xp_reward || 50,
+        is_boss_fight: milestoneData.is_boss_fight || false,
+        status: milestoneData.status || 'active',
+        sort_order: milestoneData.sort_order ?? goalMilestones.length,
+        created_at: now,
+        updated_at: now,
       }
+      const next = [...prev, newMilestone]
+      // Recalculate parent goal progress using functional setState
+      // to avoid stale closure over goals
+      setGoals(gPrev => {
+        const goal = gPrev.find(g => g.id === milestoneData.goal_id)
+        if (!goal) return gPrev
+        const pct = calcGoalProgress(goal, next)
+        return gPrev.map(g =>
+          g.id === goal.id ? { ...g, progress_pct: pct, updated_at: new Date().toISOString() } : g
+        )
+      })
       return next
     })
     return newMilestone
-  }, [milestones, goals])
+  }, [])
 
   const updateMilestone = useCallback((id, updates) => {
     setMilestones(prev => prev.map(m =>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Panel } from '../shared/Panel'
+import RSIcon from '../shared/RSIcon'
 import { useVisionBoard } from '../../hooks/useVisionBoard'
 import { PACKS, PACK_ORDER } from '../../data/packs'
 import CategoryProgress from './CategoryProgress'
@@ -46,31 +47,27 @@ export default function VisionBoardPage() {
 
   return (
     <div className="space-y-3">
-      {/* Header */}
-      <Panel title="Vision Board" icon="&#128302;">
+      <Panel title="Collection Log" icon="gem">
         <div className="space-y-3">
-          {/* Top bar: add button */}
           <div className="flex items-center justify-between">
             <div className="text-xs text-rs-text-dim">
               {items.length} item{items.length !== 1 ? 's' : ''}
             </div>
             <button
-              className="rs-btn text-[10px]"
+              className="rs-btn text-[10px] flex items-center gap-1"
               onClick={() => { setEditingItem(null); setShowForm(true) }}
             >
-              + Add Item
+              <RSIcon name="plus" size={12} /> Add Item
             </button>
           </div>
 
-          {/* Category progress (shown when All filter) */}
           {filter === FILTER_ALL && items.length > 0 && (
             <CategoryProgress items={items} />
           )}
 
-          {/* Filter tabs */}
           <div className="flex flex-wrap gap-1">
             <button
-              className={`rs-btn text-[9px] px-2 py-1 ${
+              className={`rs-btn text-[9px] px-2 py-1 cursor-pointer ${
                 filter === FILTER_ALL ? 'border-rs-gold text-rs-gold-bright' : ''
               }`}
               onClick={() => setFilter(FILTER_ALL)}
@@ -83,20 +80,20 @@ export default function VisionBoardPage() {
               return (
                 <button
                   key={slug}
-                  className={`rs-btn text-[9px] px-2 py-1 ${
+                  className={`rs-btn text-[9px] px-2 py-1 cursor-pointer flex items-center gap-1 ${
                     filter === slug ? 'border-rs-gold text-rs-gold-bright' : ''
                   }`}
                   onClick={() => setFilter(slug)}
                   style={filter === slug ? { borderColor: `var(--color-${pack.color})` } : {}}
                 >
-                  {pack.emoji} {pack.name} {count > 0 && <span className="opacity-50">({count})</span>}
+                  <RSIcon name={pack.icon} size={10} style={{ color: `var(--color-${pack.color})` }} />
+                  {pack.name} {count > 0 && <span className="opacity-50">({count})</span>}
                 </button>
               )
             })}
-            {/* Uncategorized filter */}
             {items.some(i => !i.category) && (
               <button
-                className={`rs-btn text-[9px] px-2 py-1 ${
+                className={`rs-btn text-[9px] px-2 py-1 cursor-pointer ${
                   filter === 'uncategorized' ? 'border-rs-gold text-rs-gold-bright' : ''
                 }`}
                 onClick={() => setFilter('uncategorized')}
@@ -108,28 +105,29 @@ export default function VisionBoardPage() {
         </div>
       </Panel>
 
-      {/* Add/Edit Form */}
       {showForm && (
-        <Panel title={editingItem ? 'Edit Item' : 'New Vision Item'} icon="&#9998;">
-          <VisionItemForm
-            item={editingItem}
-            onSave={handleSave}
-            onCancel={handleCancel}
-          />
+        <Panel title={editingItem ? 'Edit Item' : 'New Vision Item'} icon="pencil">
+          <VisionItemForm item={editingItem} onSave={handleSave} onCancel={handleCancel} />
         </Panel>
       )}
 
-      {/* Grid */}
       <Panel>
-        <VisionGrid
-          items={filter === 'uncategorized' ? items.filter(i => !i.category) : filteredItems}
-          onClickItem={setModalItem}
-          onEditItem={handleEdit}
-          onDeleteItem={handleDelete}
-        />
+        {items.length === 0 && !showForm ? (
+          <div className="text-center py-8">
+            <RSIcon name="image" size={32} className="mx-auto mb-2 text-rs-gold/30" />
+            <div className="text-sm text-rs-text-dim mb-1">No vision items yet</div>
+            <div className="text-xs text-rs-text-dim">Add images, videos, or quotes to build your vision board</div>
+          </div>
+        ) : (
+          <VisionGrid
+            items={filter === 'uncategorized' ? items.filter(i => !i.category) : filteredItems}
+            onClickItem={setModalItem}
+            onEditItem={handleEdit}
+            onDeleteItem={handleDelete}
+          />
+        )}
       </Panel>
 
-      {/* Modal */}
       {modalItem && (
         <VisionModal
           item={modalItem}

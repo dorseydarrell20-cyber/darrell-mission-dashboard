@@ -1,14 +1,15 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Panel } from '../shared/Panel'
+import RSIcon from '../shared/RSIcon'
 import ChatTab from './ChatTab'
 import SavedTab from './SavedTab'
 import { useStrategyChat } from '../../hooks/useStrategyChat'
 import { useSavedInsights } from '../../hooks/useSavedInsights'
 
 const TABS = [
-  { id: 'chat', label: 'Chat' },
-  { id: 'saved', label: 'Saved' },
+  { id: 'chat', label: 'Chat', icon: 'message' },
+  { id: 'saved', label: 'Saved', icon: 'bookmark' },
 ]
 
 const STARTER_PROMPTS = {
@@ -22,19 +23,18 @@ export default function StrategyLabPage() {
   const [searchParams] = useSearchParams()
   const { messages, loading, error, sendMessage, clearChat, remaining } = useStrategyChat()
   const { insights, saveInsight, deleteInsight, loading: insightsLoading } = useSavedInsights()
-  const [autoSent, setAutoSent] = useState(false)
+  const autoSentRef = useRef(false)
 
-  // Auto-generate starter prompt from URL params
   useEffect(() => {
-    if (autoSent) return
+    if (autoSentRef.current) return
     const type = searchParams.get('type')
     const id = searchParams.get('id')
     if (type && STARTER_PROMPTS[type]) {
-      setAutoSent(true)
+      autoSentRef.current = true
       const prompt = STARTER_PROMPTS[type](id)
       sendMessage(prompt, type)
     }
-  }, [searchParams, autoSent, sendMessage])
+  }, [searchParams, sendMessage])
 
   function handleSaveInsight({ question, response }) {
     const type = searchParams.get('type')
@@ -49,20 +49,20 @@ export default function StrategyLabPage() {
 
   return (
     <div className="space-y-3">
-      <Panel title="Strategy Lab" icon="&#129504;">
+      <Panel title="Strategy Lab" icon="scale">
         <div className="space-y-3">
-          {/* Tab bar */}
           <div className="flex gap-1 items-center">
             {TABS.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`rs-btn text-[10px] px-4 py-1.5 ${
+                className={`rs-btn text-[10px] px-4 py-1.5 flex items-center gap-1.5 cursor-pointer ${
                   activeTab === tab.id
                     ? 'border-rs-gold text-rs-gold-bright'
                     : 'opacity-60'
                 }`}
               >
+                <RSIcon name={tab.icon} size={12} />
                 {tab.label}
               </button>
             ))}
@@ -74,7 +74,6 @@ export default function StrategyLabPage() {
             )}
           </div>
 
-          {/* Tab content */}
           {activeTab === 'chat' && (
             <ChatTab
               messages={messages}

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import MilestoneForm from './MilestoneForm'
+import RSIcon from '../shared/RSIcon'
 
 function BossIcon() {
   return (
-    <span className="text-red-500 text-xs font-bold" title="Boss Fight">
-      &#9876;
+    <span className="text-red-500" title="Boss Fight">
+      <RSIcon name="skull" size={12} />
     </span>
   )
 }
@@ -31,11 +32,24 @@ export default function MilestoneList({ milestones, onComplete, onAddMilestone, 
     setShowForm(false)
   }
 
+  // Build a set of milestones that should be locked: any non-completed milestone
+  // whose preceding non-completed milestone is also not completed
+  const orderedBySort = [...milestones].sort((a, b) => a.sort_order - b.sort_order)
+  const sequentiallyLocked = new Set()
+  let prevIncomplete = false
+  for (const m of orderedBySort) {
+    if (m.status === 'completed') continue
+    if (prevIncomplete) {
+      sequentiallyLocked.add(m.id)
+    }
+    prevIncomplete = true
+  }
+
   return (
     <div className="space-y-1">
       {sorted.map(m => {
         const isCompleted = m.status === 'completed'
-        const isLocked = m.status === 'locked'
+        const isLocked = m.status === 'locked' || sequentiallyLocked.has(m.id)
 
         return (
           <div
@@ -86,8 +100,8 @@ export default function MilestoneList({ milestones, onComplete, onAddMilestone, 
 
             {/* Locked indicator */}
             {isLocked && (
-              <span className="text-[9px] text-rs-text-dim" title="Locked">
-                &#128274;
+              <span className="text-rs-text-dim" title="Locked">
+                <RSIcon name="shield" size={12} />
               </span>
             )}
           </div>
@@ -103,9 +117,9 @@ export default function MilestoneList({ milestones, onComplete, onAddMilestone, 
       ) : (
         <button
           onClick={() => setShowForm(true)}
-          className="text-[10px] text-rs-text-dim hover:text-rs-gold transition-colors py-1 px-2"
+          className="text-[10px] text-rs-text-dim hover:text-rs-gold transition-colors py-1 px-2 flex items-center gap-1"
         >
-          + Add Milestone
+          <RSIcon name="plus" size={10} /> Add Milestone
         </button>
       )}
     </div>

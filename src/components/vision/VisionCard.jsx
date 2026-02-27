@@ -1,5 +1,31 @@
+import { useState } from 'react'
 import { PACKS } from '../../data/packs'
 import { isYouTube, getYouTubeThumbnail } from '../../utils/visionHelpers'
+import RSIcon from '../shared/RSIcon'
+
+function ImageOrFallback({ src, alt, className = '', imgClassName = 'w-full h-full object-cover' }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) {
+    return (
+      <div className={className}>
+        <div className="w-full h-full flex items-center justify-center bg-rs-bg text-rs-text-dim text-xs">
+          Image not found
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className={className}>
+      <img
+        src={src}
+        alt={alt}
+        className={imgClassName}
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+    </div>
+  )
+}
 
 export default function VisionCard({ item, onClick, onEdit, onDelete }) {
   const pack = item.category ? PACKS[item.category] : null
@@ -14,8 +40,8 @@ export default function VisionCard({ item, onClick, onEdit, onDelete }) {
 
   return (
     <div
-      className="group relative rounded overflow-hidden cursor-pointer
-                 bg-rs-panel border-2 border-rs-border
+      className="group relative overflow-hidden cursor-pointer
+                 rs-collection-slot
                  shadow-md hover:shadow-lg hover:shadow-rs-gold/10
                  transition-all duration-200"
       style={{ borderLeftColor: borderColor, borderLeftWidth: '3px' }}
@@ -23,35 +49,32 @@ export default function VisionCard({ item, onClick, onEdit, onDelete }) {
     >
       {/* Image / Video thumbnail */}
       {isImage && (
-        <div className="aspect-[4/3] overflow-hidden bg-rs-bg">
-          <img
-            src={item.url}
-            alt={item.title || 'Vision item'}
-            className="w-full h-full object-cover"
-            loading="lazy"
-          />
-        </div>
+        <ImageOrFallback
+          src={item.url}
+          alt={item.title || 'Vision item'}
+          className="aspect-[4/3] overflow-hidden bg-rs-bg"
+        />
       )}
 
       {isVideo && (
         <div className="aspect-[4/3] overflow-hidden bg-rs-bg relative">
           {ytThumb ? (
-            <img
+            <ImageOrFallback
               src={ytThumb}
               alt={item.title || 'Video'}
-              className="w-full h-full object-cover"
-              loading="lazy"
+              className=""
+              imgClassName="w-full h-full object-cover"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-rs-bg">
-              <span className="text-3xl">&#9654;&#65039;</span>
+              <RSIcon name="video" size={32} className="text-rs-text-dim" />
             </div>
           )}
           {/* Play button overlay */}
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="w-10 h-10 rounded-full bg-black/60 flex items-center justify-center
                             border border-rs-gold/40 group-hover:bg-black/80 transition-colors">
-              <span className="text-rs-gold text-sm ml-0.5">&#9654;</span>
+              <RSIcon name="play" size={16} className="text-rs-gold ml-0.5" />
             </div>
           </div>
         </div>
@@ -75,7 +98,7 @@ export default function VisionCard({ item, onClick, onEdit, onDelete }) {
       {/* File */}
       {isFile && (
         <div className="aspect-[4/3] flex flex-col items-center justify-center p-4 bg-rs-bg gap-2">
-          <span className="text-3xl">&#128196;</span>
+          <RSIcon name="file-text" size={32} className="text-rs-text-dim" />
           <span className="text-[10px] text-rs-text-dim truncate max-w-full">
             {item.title || item.url || 'File'}
           </span>
@@ -114,7 +137,7 @@ export default function VisionCard({ item, onClick, onEdit, onDelete }) {
           onClick={(e) => { e.stopPropagation(); onEdit?.(item) }}
           title="Edit"
         >
-          &#9998;
+          <RSIcon name="pencil" size={12} />
         </button>
         <button
           className="w-6 h-6 rounded bg-rs-bg/80 border border-rs-border/50
@@ -123,7 +146,7 @@ export default function VisionCard({ item, onClick, onEdit, onDelete }) {
           onClick={(e) => { e.stopPropagation(); onDelete?.(item) }}
           title="Delete"
         >
-          &#10005;
+          <RSIcon name="x" size={12} />
         </button>
       </div>
     </div>

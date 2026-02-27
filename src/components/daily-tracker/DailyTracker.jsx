@@ -9,6 +9,7 @@ import { useNotionSync } from '../../hooks/useNotionSync'
 import { notionTasksToHabits, getNotionCompletedIds } from '../../utils/notionTransform'
 
 import { Panel, XPBar } from '../shared/Panel'
+import RSIcon from '../shared/RSIcon'
 import CharacterPanel from './CharacterPanel'
 import QuestLog from './QuestLog'
 import StreakPanel from './StreakPanel'
@@ -52,18 +53,24 @@ export default function DailyTracker() {
   const levelInfo = useMemo(() => getLevel(totalXP), [totalXP])
   const rebalance = useMemo(() => calcPackCompletionRates(dayLogs, habits, today), [dayLogs, habits, today])
 
-  // Celebration
   const [celebration, setCelebration] = useState(null)
-  const prevComplete = useRef(false)
+  const prevCompleteRef = useRef(false)
+  const allCompleteRef = useRef(allComplete)
+  const overallRef = useRef(overall)
+  allCompleteRef.current = allComplete
+  overallRef.current = overall
+
   useEffect(() => {
-    if (allComplete && !prevComplete.current) {
+    if (allComplete && !prevCompleteRef.current) {
+      prevCompleteRef.current = true
       const milestones = [100, 60, 30, 14, 7]
       for (const m of milestones) {
-        if (overall === m) { setCelebration(CELEBRATIONS.streak[m]); prevComplete.current = true; return }
+        if (overall === m) { setCelebration(CELEBRATIONS.streak[m]); return }
       }
       setCelebration(pickRandom(CELEBRATIONS.daily))
+    } else if (!allComplete) {
+      prevCompleteRef.current = false
     }
-    prevComplete.current = allComplete
   }, [allComplete, overall])
 
   const TEMPLATE_LABELS = { workday: 'Workday', offday: 'Offday', sunday: 'Sunday' }
@@ -83,7 +90,7 @@ export default function DailyTracker() {
           <span className={`text-[9px] px-2 py-0.5 rounded-sm border font-bold ${
             syncing ? 'border-blue-700 text-blue-300 bg-blue-900/30'
             : syncError ? 'border-rs-red text-red-400 bg-rs-red/20'
-            : 'border-rs-border text-rs-text-dim bg-rs-bg/30'
+            : 'border-rs-stone text-rs-text-dim bg-rs-bg/30'
           }`}>
             {syncing ? 'Syncing...' : syncError ? 'Sync Error' : `Synced ${notionTasks.length}`}
           </span>
@@ -92,8 +99,8 @@ export default function DailyTracker() {
 
       {/* 3-column grid */}
       <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr_300px] gap-2 min-h-0">
-        {/* LEFT - Character Stats */}
-        <Panel title="Character" icon="&#9876;" bodyClass="overflow-y-auto" className="hidden lg:block">
+        {/* LEFT - Character / Skills Panel */}
+        <Panel title="Character" icon="shield" bodyClass="overflow-y-auto" className="hidden lg:block">
           <CharacterPanel
             xp={xp} levelInfo={levelInfo} totalXP={totalXP}
             streak={overall} mvdComplete={mvdComplete}
@@ -102,15 +109,19 @@ export default function DailyTracker() {
           />
         </Panel>
 
-        {/* CENTER - Quest Log */}
-        <Panel title="Daily Quests" icon="&#128220;" bodyClass="p-0">
+        {/* CENTER - Quest Journal */}
+        <Panel title="Daily Quests" icon="book" variant="parchment" bodyClass="p-0">
           {/* Mobile-only stats bar */}
-          <div className="lg:hidden p-3 border-b border-rs-border/30">
+          <div className="lg:hidden p-3 border-b border-rs-stone/30">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <span className="font-['Press_Start_2P'] text-sm rs-gold-bright">Lv.{levelInfo.level}</span>
-                <span className={`text-lg ${overall > 0 ? 'rs-fire' : ''}`}>{overall > 0 ? '\u{1F525}' : ''}</span>
-                <span className="font-['Press_Start_2P'] text-[10px] rs-gold">{overall}d</span>
+                {overall > 0 && (
+                  <span className="flex items-center gap-1">
+                    <RSIcon name="flame" size={16} className="text-orange-500 rs-fire" />
+                    <span className="font-['Press_Start_2P'] text-[10px] rs-gold">{overall}d</span>
+                  </span>
+                )}
               </div>
               <span className="font-['Press_Start_2P'] text-[10px] rs-gold">{xp.habitsComplete}/{mergedTodayHabits.length}</span>
             </div>
@@ -119,24 +130,23 @@ export default function DailyTracker() {
           <QuestLog todayHabits={mergedTodayHabits} log={{ ...log, completed: effectiveCompleted }} onToggle={toggleHabit} packOrder={rebalance.reorderedPacks} laggingPacks={rebalance.lagging} />
         </Panel>
 
-        {/* RIGHT - Progress */}
+        {/* RIGHT - Progress Panels */}
         <div className="space-y-2">
-          <Panel title="Streaks" icon="&#128293;">
+          <Panel title="Streaks" icon="flame">
             <StreakPanel overall={overall} packStreaks={packStreaks} />
           </Panel>
-          <Panel title="This Week" icon="&#128197;">
+          <Panel title="This Week" icon="calendar">
             <WeeklyTracker dayLogs={dayLogs} today={today} />
           </Panel>
-          <Panel title={formatMonthYear(today)} icon="&#128467;">
+          <Panel title={formatMonthYear(today)} icon="calendar">
             <MonthlyCalendar dayLogs={dayLogs} today={today} />
           </Panel>
-          <Panel title="Focus Areas" icon="&#127919;">
+          <Panel title="Focus Areas" icon="target">
             <FocusAreasPanel rebalance={rebalance} />
           </Panel>
         </div>
       </div>
 
-      {/* Quest Complete Overlay */}
       <QuestCompleteBanner
         show={!!celebration}
         message={celebration}

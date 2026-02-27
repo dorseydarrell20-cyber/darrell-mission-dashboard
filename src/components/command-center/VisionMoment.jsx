@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Panel } from '../shared/Panel'
+import RSIcon from '../shared/RSIcon'
 import { useVisionBoard } from '../../hooks/useVisionBoard'
 import { PACKS } from '../../data/packs'
 import { isYouTube, getYouTubeThumbnail } from '../../utils/visionHelpers'
@@ -8,22 +9,20 @@ import { isYouTube, getYouTubeThumbnail } from '../../utils/visionHelpers'
 export default function VisionMoment() {
   const { items, surfaceItem, surfacedItem } = useVisionBoard()
 
-  // Surface an item on mount
   useEffect(() => {
     if (items.length > 0 && !surfacedItem) {
       surfaceItem()
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [items.length, surfacedItem, surfaceItem])
 
   const item = surfacedItem
   const pack = item?.category ? PACKS[item.category] : null
 
   return (
-    <Panel title="Vision" icon="&#128302;">
+    <Panel title="Vision" icon="sparkles" variant="parchment">
       {!item ? (
-        /* Empty state */
         <div className="text-center py-4">
-          <div className="text-lg mb-1">&#128302;</div>
+          <RSIcon name="sparkles" size={24} className="text-rs-text-dim mx-auto mb-1" />
           <div className="text-xs text-rs-parchment-dark mb-1">
             Add your first vision -- what does success look like?
           </div>
@@ -32,27 +31,17 @@ export default function VisionMoment() {
           </Link>
         </div>
       ) : (
-        /* Surfaced item */
         <div className="flex gap-3 items-start">
-          {/* Thumbnail */}
-          <div className="w-16 h-16 flex-shrink-0 rounded overflow-hidden bg-rs-bg border border-rs-border/40">
+          <div className="w-16 h-16 flex-shrink-0 rounded-sm overflow-hidden bg-rs-bg border border-rs-stone/60">
             {item.mediaType === 'image_url' && (
-              <img
-                src={item.url}
-                alt={item.title || ''}
-                className="w-full h-full object-cover"
-              />
+              <img src={item.url} alt={item.title || ''} className="w-full h-full object-cover" />
             )}
             {item.mediaType === 'video_url' && isYouTube(item.url) && (
-              <img
-                src={getYouTubeThumbnail(item.url)}
-                alt={item.title || ''}
-                className="w-full h-full object-cover"
-              />
+              <img src={getYouTubeThumbnail(item.url)} alt={item.title || ''} className="w-full h-full object-cover" />
             )}
             {item.mediaType === 'video_url' && !isYouTube(item.url) && (
-              <div className="w-full h-full flex items-center justify-center text-xl">
-                &#127909;
+              <div className="w-full h-full flex items-center justify-center">
+                <RSIcon name="play" size={20} className="text-rs-text-dim" />
               </div>
             )}
             {item.mediaType === 'quote' && (
@@ -63,13 +52,12 @@ export default function VisionMoment() {
               </div>
             )}
             {item.mediaType === 'file' && (
-              <div className="w-full h-full flex items-center justify-center text-xl">
-                &#128196;
+              <div className="w-full h-full flex items-center justify-center">
+                <RSIcon name="scroll" size={20} className="text-rs-text-dim" />
               </div>
             )}
           </div>
 
-          {/* Text */}
           <div className="flex-1 min-w-0">
             {item.title && (
               <div className="text-xs font-semibold rs-gold truncate">{item.title}</div>
@@ -85,13 +73,14 @@ export default function VisionMoment() {
             <div className="flex items-center gap-2 mt-1">
               {pack && (
                 <span
-                  className="text-[8px] px-1.5 py-0.5 rounded border"
+                  className="text-[8px] px-1.5 py-0.5 rounded-sm border flex items-center gap-1"
                   style={{
                     borderColor: `var(--color-${pack.color})`,
                     color: `var(--color-${pack.color})`,
                   }}
                 >
-                  {pack.emoji} {pack.name}
+                  <RSIcon name={pack.icon} size={10} />
+                  {pack.name}
                 </span>
               )}
               <Link to="/vision" className="text-[9px] text-rs-gold hover:text-rs-gold-bright transition-colors">

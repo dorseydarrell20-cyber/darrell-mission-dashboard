@@ -38,7 +38,7 @@ export default function SchedulerPage() {
   return (
     <div className="space-y-3">
       {/* Header panel with tabs */}
-      <Panel title="Smart Scheduler" icon="&#128197;">
+      <Panel title="Smart Scheduler" icon="calendar">
         <div className="space-y-3">
           {/* Tab bar */}
           <div className="flex gap-1">

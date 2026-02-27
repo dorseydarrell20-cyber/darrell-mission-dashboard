@@ -12,6 +12,7 @@ function generateId() {
 export function useScheduler() {
   const [tasks, setTasks] = useState(() => loadScheduledTasks() || [])
   const [xpLog, setXpLog] = useState([])
+  const [error, setError] = useState(null)
 
   const today = toDateStr()
 
@@ -31,7 +32,11 @@ export function useScheduler() {
           .eq('user_id', DEFAULT_USER_ID)
           .order('sort_order')
 
-        if (error || !data || data.length === 0) return
+        if (error) {
+          setError(error.message || 'Failed to fetch scheduled tasks')
+          return
+        }
+        if (!data || data.length === 0) return
 
         const mapped = data.map(t => ({
           id: t.id,
@@ -47,7 +52,8 @@ export function useScheduler() {
           sortOrder: t.sort_order,
         }))
         setTasks(mapped)
-      } catch {
+      } catch (err) {
+        setError(err.message || 'Failed to fetch scheduled tasks')
         // Fall back to localStorage
       }
     })()
@@ -140,6 +146,7 @@ export function useScheduler() {
     overflow,
     xpLog,
     totalXpToday,
+    error,
     addTask,
     updateTask,
     deleteTask,

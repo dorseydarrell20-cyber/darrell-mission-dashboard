@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RSIcon from '../shared/RSIcon'
 
 const TYPE_COLORS = {
   goal: 'text-green-400 bg-green-400/10 border-green-400/30',
@@ -67,8 +68,9 @@ export default function SavedTab({ insights, onDelete, onRerun, loading }) {
                 <div className="flex gap-2">
                   <button
                     onClick={() => onRerun(insight)}
-                    className="rs-btn text-[9px] py-1 px-2"
+                    className="rs-btn text-[9px] py-1 px-2 flex items-center gap-1"
                   >
+                    <RSIcon name="play" size={10} />
                     Re-run
                   </button>
                   {confirmDeleteId === insight.id ? (

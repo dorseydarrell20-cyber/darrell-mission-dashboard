@@ -1,9 +1,22 @@
+import { useState, useCallback } from 'react'
 import { isValidNotionDatabaseId } from '../../hooks/useNotionSync'
+import RSIcon from '../shared/RSIcon'
 
 export default function NotionSection({ notionConfig, onNotionConfigUpdate, notionSyncing, notionSyncedAt, notionSyncError, onNotionSyncNow }) {
+  const [cooldown, setCooldown] = useState(false)
+
+  const handleSyncNow = useCallback(() => {
+    if (cooldown) return
+    onNotionSyncNow()
+    setCooldown(true)
+    setTimeout(() => setCooldown(false), 10000)
+  }, [cooldown, onNotionSyncNow])
+
   return (
     <div>
-      <span className="rs-gold text-sm font-bold block mb-2">Notion Sync</span>
+      <span className="rs-gold text-sm font-bold block mb-2 font-['MedievalSharp'] flex items-center gap-1.5">
+        <RSIcon name="external-link" size={14} className="text-rs-gold" /> Notion Sync
+      </span>
 
       <label className="flex items-center gap-2 text-[11px] text-rs-parchment-dark cursor-pointer mb-3">
         <input
@@ -45,12 +58,12 @@ export default function NotionSection({ notionConfig, onNotionConfigUpdate, noti
 
       <div className="flex items-center gap-2 flex-wrap">
         <button
-          onClick={onNotionSyncNow}
-          disabled={notionSyncing || !notionConfig?.databaseId}
+          onClick={handleSyncNow}
+          disabled={notionSyncing || cooldown || !notionConfig?.databaseId}
           className="rs-btn text-[10px]"
-          style={{ opacity: (notionSyncing || !notionConfig?.databaseId) ? 0.5 : 1 }}
+          style={{ opacity: (notionSyncing || cooldown || !notionConfig?.databaseId) ? 0.5 : 1 }}
         >
-          {notionSyncing ? 'Syncing...' : 'Sync Now'}
+          {notionSyncing ? 'Syncing...' : cooldown ? 'Wait...' : 'Sync Now'}
         </button>
         {notionSyncedAt && (
           <span className="text-[9px] text-rs-text-dim">

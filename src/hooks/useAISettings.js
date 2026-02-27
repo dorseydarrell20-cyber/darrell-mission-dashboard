@@ -13,7 +13,7 @@ export function useAISettings() {
     ...DEFAULTS,
     ...loadAISettings(),
   }))
-  const [loading, setLoading] = useState(false)
+  const [loading] = useState(false)
 
   useEffect(() => {
     saveAISettings(settings)

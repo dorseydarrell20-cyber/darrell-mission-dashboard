@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PACKS, PACK_ORDER } from '../../data/packs'
+import RSIcon from '../shared/RSIcon'
 
 function HabitEditForm({ habit, onSave, onCancel, onDelete }) {
   const [f, setF] = useState({ ...habit })
@@ -40,8 +41,10 @@ export default function HabitEditor({ habits, onUpdate, onAdd, onDelete, onReord
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
-        <span className="rs-gold text-sm font-bold">Habit Editor</span>
-        <button onClick={() => onAdd({ name: 'New habit', pack: 'builder', xp: 10, schedule: 'both', keystone: false, mvd: false, active: true })} className="rs-btn text-[10px]">+ Add Habit</button>
+        <span className="rs-gold text-sm font-bold font-['MedievalSharp']">Habit Editor</span>
+        <button onClick={() => onAdd({ name: 'New habit', pack: 'builder', xp: 10, schedule: 'both', keystone: false, mvd: false, active: true })} className="rs-btn text-[10px] flex items-center gap-1">
+          <RSIcon name="plus" size={10} /> Add Habit
+        </button>
       </div>
 
       {PACK_ORDER.map(packKey => {
@@ -50,7 +53,7 @@ export default function HabitEditor({ habits, onUpdate, onAdd, onDelete, onReord
         return (
           <div key={packKey} className="mb-3">
             <div className="text-[10px] text-rs-text-dim uppercase tracking-widest mb-1 flex items-center gap-1">
-              <span>{PACKS[packKey].emoji}</span> {PACKS[packKey].name}
+              <RSIcon name={PACKS[packKey].icon} size={12} style={{ color: `var(--color-${PACKS[packKey].color})` }} /> {PACKS[packKey].name}
             </div>
             {packHabits.map(habit => (
               <div key={habit.id} className="mb-1">
@@ -62,15 +65,15 @@ export default function HabitEditor({ habits, onUpdate, onAdd, onDelete, onReord
                   />
                 ) : (
                   <div className="rs-quest group" onClick={() => setEditingId(habit.id)}>
-                    <div className="flex gap-0.5">
-                      <button onClick={e => { e.stopPropagation(); onReorder(habit.id, 'up') }} className="text-rs-text-dim hover:text-rs-gold text-xs">&uarr;</button>
-                      <button onClick={e => { e.stopPropagation(); onReorder(habit.id, 'down') }} className="text-rs-text-dim hover:text-rs-gold text-xs">&darr;</button>
+                    <div className="flex flex-col gap-0.5">
+                      <button onClick={e => { e.stopPropagation(); onReorder(habit.id, 'up') }} className="text-rs-text-dim hover:text-rs-gold"><RSIcon name="chevron-up" size={10} /></button>
+                      <button onClick={e => { e.stopPropagation(); onReorder(habit.id, 'down') }} className="text-rs-text-dim hover:text-rs-gold"><RSIcon name="chevron-down" size={10} /></button>
                     </div>
                     <span className={`flex-1 text-[12px] ${habit.active ? 'text-rs-parchment-dark' : 'text-rs-text-dim/40'}`}>{habit.name}</span>
-                    {habit.keystone && <span className="rs-gold-bright text-xs">&#9733;</span>}
+                    {habit.keystone && <RSIcon name="star" size={12} className="text-rs-gold-bright" />}
                     {habit.mvd && <span className="text-[8px] text-red-400">MVD</span>}
                     <span className="text-[9px] text-rs-text-dim">{habit.schedule}</span>
-                    <span className="text-[9px] text-rs-text-dim opacity-0 group-hover:opacity-100">Edit</span>
+                    <span className="text-[9px] text-rs-text-dim opacity-0 group-hover:opacity-100 flex items-center gap-0.5"><RSIcon name="pencil" size={9} /> Edit</span>
                   </div>
                 )}
               </div>
