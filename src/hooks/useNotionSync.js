@@ -23,7 +23,8 @@ export function useNotionSync() {
 
   const [notionData, setNotionData] = useState(() => {
     const saved = loadNotionTasks()
-    return saved || { tasks: [], syncedAt: null, error: null }
+    // Clear persisted error on fresh load — will be re-set if sync fails
+    return saved ? { ...saved, error: null } : { tasks: [], syncedAt: null, error: null }
   })
 
   const [syncing, setSyncing] = useState(false)
@@ -95,6 +96,12 @@ export function useNotionSync() {
         clearInterval(intervalRef.current)
         intervalRef.current = null
       }
+      // Abort in-flight request and reset syncing state on unmount/config change
+      if (abortRef.current) {
+        abortRef.current.abort()
+        abortRef.current = null
+      }
+      setSyncing(false)
     }
   }, [config.enabled, config.databaseId, config.pollInterval, fetchNotionTasks])
 

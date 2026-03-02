@@ -4,7 +4,10 @@ export default memo(function QuestItem({ habit, completed, onToggle }) {
   const handleClick = useCallback(() => onToggle(habit.id), [onToggle, habit.id])
   return (
     <div
+      role="button"
+      tabIndex={0}
       onClick={handleClick}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleClick() } }}
       className={`rs-quest ${completed ? 'rs-quest-done' : ''}`}
     >
       <div className="rs-quest-check">
@@ -15,11 +18,11 @@ export default memo(function QuestItem({ habit, completed, onToggle }) {
         )}
       </div>
 
-      <span className={`flex-1 text-[13px] ${
+      <span className={`flex-1 text-[13px] truncate ${
         completed
           ? 'text-rs-gold line-through decoration-rs-border'
           : 'text-rs-parchment-dark'
-      }`}>
+      }`} title={habit.name}>
         {habit.name}
       </span>
 

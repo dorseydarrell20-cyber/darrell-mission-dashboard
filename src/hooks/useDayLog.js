@@ -6,7 +6,17 @@ import { loadDayLogs, saveDayLogs } from '../utils/storage'
 
 export function useDayLog(habits) {
   const [dayLogs, setDayLogs] = useState(() => loadDayLogs())
-  const [today] = useState(() => toDateStr())
+  const [today, setToday] = useState(() => toDateStr())
+
+  // Refresh `today` when the date changes (e.g. app left open past midnight)
+  useEffect(() => {
+    const check = () => {
+      const now = toDateStr()
+      if (now !== today) setToday(now)
+    }
+    const id = setInterval(check, 60_000)
+    return () => clearInterval(id)
+  }, [today])
 
   const template = getTemplate(today)
   const todayHabits = getHabitsForTemplate(habits, template)
@@ -25,7 +35,19 @@ export function useDayLog(habits) {
     saveDayLogs(dayLogs)
   }, [dayLogs])
 
-  const toggleHabit = useCallback((habitId) => {
+  // Sync across tabs
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === 'dmb-dayLogs' && e.newValue) {
+        try { setDayLogs(JSON.parse(e.newValue)) } catch { /* ignore */ }
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
+  const toggleHabit = useCallback((habitId, allHabits) => {
+    const habitsForXP = allHabits || todayHabits
     setDayLogs(prev => {
       const current = prev[today] || {
         date: today,
@@ -37,8 +59,8 @@ export function useDayLog(habits) {
         ? current.completed.filter(id => id !== habitId)
         : [...current.completed, habitId]
 
-      const xp = calcXP(todayHabits, completed)
-      const mvdComplete = isMvdComplete(todayHabits, completed)
+      const xp = calcXP(habitsForXP, completed)
+      const mvdComplete = isMvdComplete(habitsForXP, completed)
 
       return {
         ...prev,

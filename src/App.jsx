@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react'
+import { useState, useMemo, useCallback, lazy, Suspense } from 'react'
 import { useHabits } from './hooks/useHabits'
 import { useDayLog } from './hooks/useDayLog'
 import { useStreaks } from './hooks/useStreaks'
@@ -53,31 +53,46 @@ export default function App() {
   const notionCompletedIds = useMemo(() => getNotionCompletedIds(notionTasks), [notionTasks])
   const effectiveCompleted = useMemo(() => [...new Set([...log.completed, ...notionCompletedIds])], [log.completed, notionCompletedIds])
 
+  // Wrap toggleHabit to include Notion habits in XP calculation
+  const handleToggle = useCallback((id) => toggleHabit(id, mergedTodayHabits), [toggleHabit, mergedTodayHabits])
+
   const { overall, packStreaks } = useStreaks(dayLogs, habits, today)
   const xp = calcXP(mergedTodayHabits, effectiveCompleted)
   const mvdHabits = mergedTodayHabits.filter(h => h.mvd)
   const mvdComplete = isMvdComplete(mergedTodayHabits, effectiveCompleted)
   const allComplete = xp.habitsComplete === xp.habitsTotal && xp.habitsTotal > 0
 
-  const totalXP = useMemo(() =>
-    Object.values(dayLogs).reduce((sum, l) => sum + (l.xpEarned || 0), 0) + xp.xpEarned
-  , [dayLogs, xp.xpEarned])
+  const totalXP = useMemo(() => {
+    // Sum all past days, then add today's live XP (which may not be persisted yet)
+    let sum = 0
+    for (const [date, l] of Object.entries(dayLogs)) {
+      if (date !== today) sum += l.xpEarned || 0
+    }
+    return sum + xp.xpEarned
+  }, [dayLogs, today, xp.xpEarned])
   const levelInfo = useMemo(() => getLevel(totalXP), [totalXP])
   const rebalance = useMemo(() => calcPackCompletionRates(dayLogs, habits, today), [dayLogs, habits, today])
 
-  // Celebration
+  // Celebration — detect allComplete transition (false→true)
   const [celebration, setCelebration] = useState(null)
-  const prevComplete = useRef(false)
-  useEffect(() => {
-    if (allComplete && !prevComplete.current) {
+  const [prevAllComplete, setPrevAllComplete] = useState(false)
+
+  if (allComplete !== prevAllComplete) {
+    setPrevAllComplete(allComplete)
+    if (allComplete && !prevAllComplete) {
+      // Check streak milestones
       const milestones = [100, 60, 30, 14, 7]
+      let msg = null
       for (const m of milestones) {
-        if (overall === m) { setCelebration(CELEBRATIONS.streak[m]); prevComplete.current = true; return }
+        if (overall === m) {
+          if (m === 7) { msg = pickRandom(CELEBRATIONS.weeklyPerfect); break }
+          if (m === 30) { msg = pickRandom(CELEBRATIONS.monthly); break }
+          msg = CELEBRATIONS.streak[m]; break
+        }
       }
-      setCelebration(pickRandom(CELEBRATIONS.daily))
+      setCelebration(msg || pickRandom(CELEBRATIONS.daily))
     }
-    prevComplete.current = allComplete
-  }, [allComplete, overall])
+  }
 
   // Settings page
   if (page === 'settings') {
@@ -147,14 +162,16 @@ export default function App() {
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <span className="font-['Press_Start_2P'] text-sm rs-gold-bright">Lv.{levelInfo.level}</span>
-                <span className={`text-lg ${overall > 0 ? 'rs-fire' : ''}`}>{overall > 0 ? '\u{1F525}' : ''}</span>
+                <span className={`text-lg ${overall > 0 ? 'rs-fire' : ''}`}>
+                  {overall > 0 ? '\u{1F525}' : '\u{1F9CA}'}
+                </span>
                 <span className="font-['Press_Start_2P'] text-[10px] rs-gold">{overall}d</span>
               </div>
               <span className="font-['Press_Start_2P'] text-[10px] rs-gold">{xp.habitsComplete}/{mergedTodayHabits.length}</span>
             </div>
             <XPBar current={xp.xpEarned} max={xp.xpPossibleMax} gold={xp.keystoneBonus} />
           </div>
-          <QuestLog todayHabits={mergedTodayHabits} log={{ ...log, completed: effectiveCompleted }} onToggle={toggleHabit} packOrder={rebalance.reorderedPacks} laggingPacks={rebalance.lagging} />
+          <QuestLog todayHabits={mergedTodayHabits} log={{ ...log, completed: effectiveCompleted }} onToggle={handleToggle} packOrder={rebalance.reorderedPacks} laggingPacks={rebalance.lagging} />
         </Panel>
 
         {/* RIGHT — Progress */}

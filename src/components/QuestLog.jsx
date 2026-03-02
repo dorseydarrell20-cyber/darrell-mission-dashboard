@@ -10,9 +10,19 @@ export default function QuestLog({ todayHabits, log, onToggle, packOrder, laggin
   const order = packOrder || PACK_ORDER
   const lagging = laggingPacks || []
 
+  const visiblePacks = order.filter(p => grouped[p])
+
+  if (visiblePacks.length === 0) {
+    return (
+      <div className="text-center text-xs text-rs-text-dim py-8">
+        No active quests for today's template.
+      </div>
+    )
+  }
+
   return (
-    <div className="overflow-y-auto" style={{ maxHeight: 'calc(100vh - 140px)' }}>
-      {order.filter(p => grouped[p]).map(packKey => {
+    <div className="overflow-y-auto" style={{ maxHeight: 'calc(100vh - 200px)' }}>
+      {visiblePacks.map(packKey => {
         const pack = PACKS[packKey]
         const habits = grouped[packKey]
         const done = habits.filter(h => log.completed.includes(h.id)).length
@@ -23,8 +33,12 @@ export default function QuestLog({ todayHabits, log, onToggle, packOrder, laggin
         return (
           <div key={packKey}>
             <div
+              role="button"
+              tabIndex={0}
               onClick={() => setCollapsed(prev => ({ ...prev, [packKey]: !prev[packKey] }))}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setCollapsed(prev => ({ ...prev, [packKey]: !prev[packKey] })) } }}
               className={`rs-category ${allDone ? 'rs-category-complete' : ''}`}
+              aria-expanded={!isCollapsed}
             >
               <span className="text-base">{pack.emoji}</span>
               <span className={`text-sm font-semibold flex-1 ${allDone ? 'rs-gold' : 'text-rs-parchment-dark'}`}>

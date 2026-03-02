@@ -16,7 +16,7 @@
   --color-rs-parchment: #d4c4a0;
   --color-rs-parchment-dark: #b8a88a;
   --color-rs-text: #b8a88a;
-  --color-rs-text-dim: #7a6c56;
+  --color-rs-text-dim: #9a8c70;
   --color-rs-red: #8b2020;
   --color-rs-green: #2d7a2d;
   --color-rs-xp-green: #16a34a;
@@ -62,7 +62,7 @@ body {
     0 0 0 3px #3d3225,
     0 0 0 4px rgba(0, 0, 0, 0.5),
     0 4px 16px rgba(0, 0, 0, 0.5);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .rs-panel-title {

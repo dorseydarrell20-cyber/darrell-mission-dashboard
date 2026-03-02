@@ -1,10 +1,25 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { XPBar } from './Panel'
 import { STATE_TAGS } from '../data/stateTags'
 
 export default function CharacterPanel({ xp, levelInfo, totalXP, streak, mvdComplete, mvdHabits, completedIds, stateTag, onStateTag }) {
   const currentTag = STATE_TAGS.find(t => t.label === stateTag)
   const [tagOpen, setTagOpen] = useState(false)
+  const btnRef = useRef(null)
+  const [dropdownPos, setDropdownPos] = useState({})
+
+  useEffect(() => {
+    if (tagOpen && btnRef.current) {
+      const rect = btnRef.current.getBoundingClientRect()
+      setDropdownPos({
+        position: 'fixed',
+        bottom: window.innerHeight - rect.top + 4,
+        left: rect.left,
+        width: rect.width,
+        zIndex: 30,
+      })
+    }
+  }, [tagOpen])
 
   return (
     <div className="space-y-4">
@@ -93,15 +108,15 @@ export default function CharacterPanel({ xp, levelInfo, totalXP, streak, mvdComp
       {/* State Tag */}
       <div className="relative">
         <div className="text-[10px] text-rs-text-dim uppercase tracking-widest mb-1.5">State</div>
-        <button onClick={() => setTagOpen(!tagOpen)} className="rs-btn w-full text-left flex items-center gap-2" aria-label="Select state tag" aria-expanded={tagOpen}>
+        <button ref={btnRef} onClick={() => setTagOpen(!tagOpen)} className="rs-btn w-full text-left flex items-center gap-2" aria-label="Select state tag" aria-expanded={tagOpen}>
           <span>{currentTag ? currentTag.emoji : '\u{1F3AF}'}</span>
           <span className="text-xs">{currentTag ? currentTag.label : 'Select State'}</span>
           <span className="ml-auto text-rs-text-dim text-[10px]">&#9660;</span>
         </button>
         {tagOpen && (
           <>
-            <div className="fixed inset-0 z-10" onClick={() => setTagOpen(false)} />
-            <div className="absolute bottom-full mb-1 left-0 right-0 z-20 rs-panel">
+            <div className="fixed inset-0 z-20" onClick={() => setTagOpen(false)} />
+            <div className="rs-panel" style={dropdownPos}>
               <div className="rs-panel-body p-1">
                 {stateTag && (
                   <button onClick={() => { onStateTag(null); setTagOpen(false) }}

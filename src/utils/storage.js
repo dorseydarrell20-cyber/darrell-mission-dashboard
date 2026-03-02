@@ -14,7 +14,8 @@ export function loadHabits() {
 }
 
 export function saveHabits(habits) {
-  localStorage.setItem(KEYS.habits, JSON.stringify(habits))
+  try { localStorage.setItem(KEYS.habits, JSON.stringify(habits)) }
+  catch (err) { console.error('Failed to save habits:', err) }
 }
 
 export function loadDayLogs() {
@@ -25,7 +26,8 @@ export function loadDayLogs() {
 }
 
 export function saveDayLogs(logs) {
-  localStorage.setItem(KEYS.dayLogs, JSON.stringify(logs))
+  try { localStorage.setItem(KEYS.dayLogs, JSON.stringify(logs)) }
+  catch (err) { console.error('Failed to save dayLogs:', err) }
 }
 
 export function loadConfig() {
@@ -36,7 +38,8 @@ export function loadConfig() {
 }
 
 export function saveConfig(config) {
-  localStorage.setItem(KEYS.config, JSON.stringify(config))
+  try { localStorage.setItem(KEYS.config, JSON.stringify(config)) }
+  catch (err) { console.error('Failed to save config:', err) }
 }
 
 export function loadNotionConfig() {
@@ -47,7 +50,8 @@ export function loadNotionConfig() {
 }
 
 export function saveNotionConfig(config) {
-  localStorage.setItem(KEYS.notionConfig, JSON.stringify(config))
+  try { localStorage.setItem(KEYS.notionConfig, JSON.stringify(config)) }
+  catch (err) { console.error('Failed to save notionConfig:', err) }
 }
 
 export function loadNotionTasks() {
@@ -58,7 +62,8 @@ export function loadNotionTasks() {
 }
 
 export function saveNotionTasks(data) {
-  localStorage.setItem(KEYS.notionTasks, JSON.stringify(data))
+  try { localStorage.setItem(KEYS.notionTasks, JSON.stringify(data)) }
+  catch (err) { console.error('Failed to save notionTasks:', err) }
 }
 
 export function exportAllData() {
@@ -95,13 +100,31 @@ function validateImportData(data) {
   }
 }
 
+const ALLOWED_SUPABASE_HOST_RE = /^[a-z0-9]+\.supabase\.co$/
+
+function validateNotionConfig(config) {
+  if (typeof config !== 'object' || config === null) return config
+  // Prevent supabaseUrl from being redirected to a malicious server
+  if (config.supabaseUrl) {
+    try {
+      const url = new URL(config.supabaseUrl)
+      if (url.protocol !== 'https:' || !ALLOWED_SUPABASE_HOST_RE.test(url.hostname)) {
+        delete config.supabaseUrl
+      }
+    } catch {
+      delete config.supabaseUrl
+    }
+  }
+  return config
+}
+
 export function importAllData(jsonStr) {
   const data = JSON.parse(jsonStr)
   validateImportData(data)
   if (data.habits) saveHabits(data.habits)
   if (data.dayLogs) saveDayLogs(data.dayLogs)
   if (data.config) saveConfig(data.config)
-  if (data.notionConfig) saveNotionConfig(data.notionConfig)
+  if (data.notionConfig) saveNotionConfig(validateNotionConfig(data.notionConfig))
   if (data.notionTasks) saveNotionTasks(data.notionTasks)
   return data
 }

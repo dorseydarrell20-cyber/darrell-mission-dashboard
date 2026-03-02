@@ -35,9 +35,11 @@ export function isMvdComplete(todayHabits, completedIds) {
 }
 
 export function calcStreak(dayLogs, today) {
+  if (!dayLogs || Object.keys(dayLogs).length === 0) return 0
+
   let streak = 0
+  let completeDays = 0
   let buffersUsed = 0
-  const sorted = Object.keys(dayLogs).sort().reverse()
 
   // Start from today and go backwards
   const d = new Date(today + 'T12:00:00')
@@ -49,12 +51,14 @@ export function calcStreak(dayLogs, today) {
     if (log) {
       if (isDayComplete(log)) {
         streak++
+        completeDays++
       } else if (log.mvdComplete) {
-        // MVD preserves streak
         streak++
+        completeDays++
       } else {
-        // Check buffer: max 1 skip per 7 days
-        if (buffersUsed < Math.floor((streak + 1) / 7) + 1) {
+        // Buffer: max 1 skip per 7 complete days, base 1 allowed
+        const maxBuffers = Math.floor(completeDays / 7) + 1
+        if (buffersUsed < maxBuffers) {
           buffersUsed++
           streak++
         } else {
@@ -63,10 +67,9 @@ export function calcStreak(dayLogs, today) {
       }
     } else if (i === 0) {
       // Today has no log yet, don't break streak
-      // just don't count it
     } else {
-      // No log for a past day
-      if (buffersUsed < Math.floor((streak + 1) / 7) + 1) {
+      const maxBuffers = Math.floor(completeDays / 7) + 1
+      if (buffersUsed < maxBuffers) {
         buffersUsed++
         streak++
       } else {

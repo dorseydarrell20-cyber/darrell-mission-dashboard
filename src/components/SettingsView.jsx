@@ -7,9 +7,11 @@ import { isValidNotionDatabaseId } from '../hooks/useNotionSync'
 function HabitEditor({ habit, onSave, onCancel, onDelete }) {
   const [f, setF] = useState({ ...habit })
   const SCHEDULES = ['workday', 'offday', 'both', 'sunday']
+  const isValid = f.name.trim().length > 0 && f.xp >= 1
   return (
     <div className="p-3 border-2 border-rs-border rounded bg-rs-panel space-y-2">
-      <input value={f.name} onChange={e => setF({ ...f, name: e.target.value })} className="rs-input w-full text-sm" />
+      <input value={f.name} onChange={e => setF({ ...f, name: e.target.value })} className="rs-input w-full text-sm" placeholder="Habit name" />
+      {!f.name.trim() && <div className="text-[9px] text-red-400">Name is required</div>}
       <div className="flex gap-2 flex-wrap">
         <select value={f.pack} onChange={e => setF({ ...f, pack: e.target.value })} className="rs-select">
           {PACK_ORDER.map(p => <option key={p} value={p}>{PACKS[p].name}</option>)}
@@ -17,7 +19,7 @@ function HabitEditor({ habit, onSave, onCancel, onDelete }) {
         <select value={f.schedule} onChange={e => setF({ ...f, schedule: e.target.value })} className="rs-select">
           {SCHEDULES.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
-        <input type="number" value={f.xp} onChange={e => setF({ ...f, xp: +e.target.value })} className="rs-input w-16 text-[11px]" min={1} />
+        <input type="number" value={f.xp} onChange={e => setF({ ...f, xp: Math.max(1, +e.target.value || 1) })} className="rs-input w-16 text-[11px]" min={1} />
         <label className="flex items-center gap-1 text-[10px] text-rs-parchment-dark cursor-pointer">
           <input type="checkbox" checked={f.keystone} onChange={e => setF({ ...f, keystone: e.target.checked })} /> Keystone
         </label>
@@ -29,7 +31,7 @@ function HabitEditor({ habit, onSave, onCancel, onDelete }) {
         </label>
       </div>
       <div className="flex gap-2">
-        <button onClick={() => onSave(f)} className="rs-btn text-[10px]">Save</button>
+        <button onClick={() => isValid && onSave({ ...f, name: f.name.trim() })} className="rs-btn text-[10px]" style={{ opacity: isValid ? 1 : 0.5 }}>Save</button>
         <button onClick={onCancel} className="rs-btn text-[10px]">Cancel</button>
         <button onClick={onDelete} className="rs-btn rs-btn-danger text-[10px] ml-auto">Delete</button>
       </div>
@@ -107,8 +109,13 @@ export default function SettingsView({ habits, onUpdate, onAdd, onDelete, onReor
             <input ref={fileRef} type="file" accept=".json" className="hidden" onChange={e => {
               const file = e.target.files?.[0]; if (!file) return
               const reader = new FileReader()
-              reader.onload = ev => { try { importAllData(ev.target.result); setImportMsg('Imported! Reloading...'); setTimeout(() => location.reload(), 800) } catch { setImportMsg('Invalid file.') } }
+              reader.onload = ev => {
+                try { importAllData(ev.target.result); setImportMsg('Imported! Reloading...'); setTimeout(() => location.reload(), 800) }
+                catch { setImportMsg('Invalid file.') }
+              }
               reader.readAsText(file)
+              // Reset input so the same file can be re-imported
+              if (fileRef.current) fileRef.current.value = ''
             }} />
           </div>
           {importMsg && <p className="text-xs text-rs-gold mt-1">{importMsg}</p>}
